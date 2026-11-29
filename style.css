@@ -510,3 +510,13 @@ body.clock-open { overflow: hidden; }
     bottom: 18px;
   }
 }
+.contact-link {
+  color: #168cff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.contact-link:hover {
+  color: #65baff;
+}
