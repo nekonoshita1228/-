@@ -380,3 +380,86 @@ body.clock-open { overflow: hidden; }
   .clock-console { padding: 44px 20px 25px; }
   .clock-digit { min-width: 76px; min-height: 76px; }
 }
+
+
+/* ===== 異能解放軍：文字サイズ改善 ===== */
+
+/* 本文 */
+.lib­eration-section-content > p {
+  font-size: 17px;
+  line-height: 2.1;
+}
+
+/* ※上のセレクタは liberation の綴りを正しく入力 */
+.liberation-section-content .placeholder-copy {
+  font-size: 15px;
+  line-height: 2;
+}
+
+.member-grid article > span {
+  font-size: 12px;
+}
+
+.member-grid h3 {
+  font-size: 21px;
+}
+
+.member-grid p {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.record-row > span {
+  font-size: 13px;
+}
+
+.record-row p {
+  font-size: 15px;
+}
+
+.record-row small {
+  font-size: 11px;
+}
+
+.liberation-section-label {
+  font-size: 12px;
+}
+
+.liberation-end small {
+  font-size: 11px;
+}
+
+.liberation-footer {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ===== スマートフォン ===== */
+@media (max-width: 760px) {
+  .liberation-section-content > p {
+    font-size: 16px;
+  }
+
+  .liberation-section-content .placeholder-copy {
+    font-size: 14px;
+  }
+
+  .member-grid p,
+  .record-row p {
+    font-size: 15px;
+  }
+
+  .member-grid article > span {
+    font-size: 12px;
+  }
+
+  .record-row small {
+    font-size: 11px;
+  }
+
+  .liberation-footer {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+}
+
