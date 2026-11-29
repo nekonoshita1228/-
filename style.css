@@ -463,3 +463,50 @@ body.clock-open { overflow: hidden; }
   }
 }
 
+
+/* ===== 荼毘ヒントチャットへの固定リンク ===== */
+
+.dabi-chat-link {
+  position: fixed;
+  z-index: 80;
+  right: 26px;
+  bottom: 26px;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid rgba(102, 156, 195, .65);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #202d39, #101820);
+  color: #a9d9f5;
+  box-shadow: 0 5px 22px rgba(0,0,0,.2);
+  transition: .25s ease;
+}
+
+.dabi-chat-link:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 26px rgba(45,120,180,.3);
+  background: #263b4c;
+}
+
+.dabi-chat-icon {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.dabi-chat-label {
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
+@media (max-width: 760px) {
+  .dabi-chat-link {
+    width: 58px;
+    height: 58px;
+    right: 17px;
+    bottom: 18px;
+  }
+}
