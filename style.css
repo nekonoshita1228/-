@@ -385,7 +385,7 @@ body.clock-open { overflow: hidden; }
 /* ===== 異能解放軍：文字サイズ改善 ===== */
 
 /* 本文 */
-.lib­eration-section-content > p {
+.liberation-section-content > p {
   font-size: 17px;
   line-height: 2.1;
 }
