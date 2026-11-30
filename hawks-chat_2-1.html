@@ -364,6 +364,8 @@ const KEYWORD_REPLIES = [
   const sendBtn = document.getElementById("sendBtn");
 
   let isCleared = false;
+  let conversationCount = 0;
+  let hintPromptShown = false;
 
   function normalize(text){
     return text
