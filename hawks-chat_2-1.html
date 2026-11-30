@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>謎解きラリー第2問①</title>
+<title>謎解きラリー第2問(1)</title>
 
 <style>
   :root{
@@ -312,7 +312,6 @@
   const WRONG_REPLIES = [
     "俺の手紙覚えてる？　最初に会った時に渡したやつ",
     "うーん…もう一度考えてみよっか",
-    "【ヒント教えて】って言えば教えてあげられるよ",
     "レジの順番もうすぐ。早く何味か教えてよ"
   ];
 
@@ -328,7 +327,7 @@
 
 const KEYWORD_REPLIES = [
   {
-    words: ["わからない", "わかりません", "何"],
+    words: ["わからない", "わかりません", "何","わかんない"],
     reply: "「ヒント教えて」って言えばもっと教えてあげるよ。え、もう言った？"
   },
   {
@@ -408,6 +407,28 @@ const KEYWORD_REPLIES = [
     });
   }
 
+  // 会話が長く続いたとき、一度だけヒントへ誘導する
+  function maybePromptForHint(raw){
+    const message = normalize(raw);
+
+    // 5回以上話していて、まだ誘導しておらず、ヒントを求めていない場合
+    if(
+      conversationCount >= 5 &&
+      !hintPromptShown &&
+      !message.includes("ヒント") &&
+      !message.includes("教えて")
+    ){
+      hintPromptShown = true;
+
+      setTimeout(() => {
+        addBubble(
+          "【ヒント教えて】って言えば、手伝ってあげられるよ",
+          "system"
+        );
+      }, 800);
+    }
+  }
+
   function wait(ms){
     return new Promise(resolve => setTimeout(resolve, ms));
   }
@@ -475,6 +496,8 @@ const KEYWORD_REPLIES = [
     const raw = input.value;
     if(!raw.trim()) return;
 
+    conversationCount++;
+
     addBubble(raw, "user");
 
     input.value = "";
@@ -528,6 +551,7 @@ const KEYWORD_REPLIES = [
 
     if(matchedKeyword){
       addBubble(matchedKeyword.reply);
+      maybePromptForHint(raw);
 
       sendBtn.disabled = false;
       input.disabled = false;
@@ -542,6 +566,7 @@ const KEYWORD_REPLIES = [
       ];
 
     addBubble(reply, "system", "error");
+    maybePromptForHint(raw);
 
     sendBtn.disabled = false;
     input.disabled = false;
