@@ -31,7 +31,7 @@
         <a href="#guide">ご利用案内</a>
         <a href="#rooms">客室</a>
         <a href="#concept">群訝山荘について</a>
-        <a class="nav-contact" href="#check-panel">予約の確認 <span aria-hidden="true">↗</span></a>
+        <a class="nav-contact" href="#check-panel">群訝山荘友の会<span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -98,11 +98,11 @@
             </article>
           </div>
           <ul class="room-notices" aria-label="客室ご利用時の注意事項">
-            <li><strong>客室での〝個性〟の使用はお控えください。</strong></li>
-            <li><strong>貴重品は備え付けのセーフティボックスをご利用ください</strong></li>
+            <li>客室での〝個性〟の使用はお控えください。</li>
+            <li>貴重品は備え付けのセーフティボックスをご利用ください</li>
             <li><button class="inn-sheet-entry" type="button" data-inn-game="sheet-game" aria-controls="sheet-game">連泊の方はDAHOsの観点からシーツ・枕カバーの交換をいたしません</button></li>
-            <li><strong>館内着・スリッパでの移動はご遠慮ください。</strong></li>
-            <li><strong>8階はスタッフ専用階のため立ち入り禁止です（現在、8階客室の予約は休止しております）</strong></li>
+            <li>館内着・スリッパでの移動はご遠慮ください。</li>
+            <li>8階はスタッフ専用階のため立ち入り禁止です（現在、8階客室の予約は休止しております）</li>
           </ul>
           <section class="room-loan" aria-labelledby="room-loan-title">
             <div>
@@ -131,9 +131,9 @@
           <li><span class="concept-number">02-2</span> <strong class="concept-author">ねこのした</strong> ミニゲーム『ホークスと鞄を探そう』level★</li>
           <li><span class="concept-number">03</span> <strong class="concept-author">はれさん</strong> 小説『未定』level★★★</li>
           <li><span class="concept-number">04</span> <strong class="concept-author">まつり花さん</strong> 小説『都合のいい夢』level★★★★</li>
-          <li><span class="concept-number">final</span> <strong class="concept-author">最終問題</strong> 『荼ホ謎解きラリー 群訝山荘の謎』level★★★★★</li>
+          <li><span class="concept-number">final</span> <strong class="concept-author">ねこのした</strong> 『荼ホ謎解きラリー 群訝山荘の謎』＋小説『フランケンシュタインの恋人』level★★★★★</li>
         </ul>
-        <p class="concept-note">※問題番号順、どの謎から解いてもかまいません</p>
+        <p class="concept-note">※問題番号順。最終問題を除き、どの謎から解いてもかまいません。</p>
       </section>
 
       <!-- 答え入力欄。問題数と正解は script.js の PUZZLES を編集します。 -->
@@ -141,8 +141,8 @@
         <div class="section-wrap check-wrap">
           <div class="check-heading">
             <div class="section-kicker">BEFORE YOUR STAY <span>04</span></div>
-            <h2>ご案内の確認</h2>
-            <p>ご案内に記載された確認事項をご入力ください。</p>
+            <h2>群訝山荘友の会ログイン</h2>
+            <p>パスワードをご入力ください。</p>
           </div>
           <div class="check-panel-inner">
             <div class="check-panel-top"><span>GUNKEN SANSO / GUEST DESK</span><span id="progress-label">確認済み 0 / 4</span></div>
@@ -236,7 +236,7 @@
 
     <div class="final-controls">
       <button class="final-action" id="final-check" type="button">認証する</button>
-      <button class="final-reset" id="final-reset" type="button">CLEAR</button>
+      <button class="final-reset" id="final-reset" type="button">すべて消す</button>
     </div>
 
     <p class="final-feedback" id="final-feedback" role="status" aria-live="polite"></p>
@@ -314,7 +314,7 @@
       </div>
       <div class="sheet-controls" hidden>
         <fieldset>
-          <legend>二度寝にピッタリなシーツの色を選びましょう</legend>
+          <legend>【二度寝】にピッタリなシーツの色を選びましょう</legend>
           <div class="sheet-swatches">
             <button type="button" data-color="白" style="--swatch:#f0ede4" aria-pressed="true">白</button>
             <button type="button" data-color="生成り" style="--swatch:#d8c49b" aria-pressed="false">生成り</button>
@@ -395,7 +395,7 @@
     <section class="clock-console" role="dialog" aria-modal="true" aria-labelledby="clock-heading">
       <button class="clock-close" type="button" aria-label="閉じる" data-clock-close>×</button>
       <p class="clock-console-kicker" id="clock-heading">antithesis / ROOM 375</p>
-      <p class="clock-console-copy">夢から目覚めた、時間</p>
+      <p class="clock-console-copy">【夢から目覚めた、時間】</p>
       <div class="digital-clock" aria-label="時刻設定">
         <button class="clock-digit" id="clock-hour" type="button" aria-label="時を進める">12</button>
         <span class="clock-colon" aria-hidden="true">:</span>
