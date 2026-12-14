@@ -195,8 +195,8 @@ function showLiberationSite(withTransition = true) {
     if (themeColor) themeColor.setAttribute("content", "#080909");
     window.scrollTo(0, 0);
     transitionScreen.classList.remove("is-active");
-    const nightScene = document.getElementById("final-night-scene");
-    if (nightScene && !nightScene.hidden) openFinalEnding(nightScene);
+    const filmScene = document.getElementById("final-film");
+    if (filmScene && !filmScene.hidden) openFinalEnding(filmScene);
   };
 
   if (withTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -460,7 +460,7 @@ function setupFinalPuzzle() {
     }
   });
 
-  // クリア済みなら、再訪時は雪景色を表示
+  // クリア済みなら、再訪時はエンディング動画を表示
   let alreadyCleared = false;
 
   try {
@@ -470,7 +470,7 @@ function setupFinalPuzzle() {
   }
 
   if (alreadyCleared) {
-    showFinalNight();
+    showFinalFilm();
   }
 }
 
@@ -486,8 +486,9 @@ function showFinalSequence() {
   clearScreen.hidden = false;
   dabiScreen.hidden = true;
   openFinalEnding(clearScreen);
-  const landscape = new Image();
-  landscape.src = "images/final-night-sky.webp";
+  const film = document.querySelector(".final-film-main");
+  film.preload = "auto";
+  film.load();
 
   window.setTimeout(() => {
     clearScreen.hidden = true;
@@ -497,22 +498,22 @@ function showFinalSequence() {
 
   window.setTimeout(() => {
     dabiScreen.hidden = true;
-    showFinalNight();
+    showFinalFilm();
   }, 8500);
 }
 
-function showFinalNight() {
+function showFinalFilm() {
   const puzzle = document.getElementById("final-puzzle");
   const clearScreen = document.getElementById("final-clear-screen");
   const dabiScreen = document.getElementById("final-dabi-screen");
-  const nightScene = document.getElementById("final-night-scene");
+  const filmScene = document.getElementById("final-film");
 
   if (puzzle) puzzle.hidden = true;
   if (clearScreen) clearScreen.hidden = true;
   if (dabiScreen) dabiScreen.hidden = true;
-  if (nightScene) {
-    nightScene.hidden = false;
-    if (!liberationSite.hidden) openFinalEnding(nightScene);
+  if (filmScene) {
+    filmScene.hidden = false;
+    if (!liberationSite.hidden) openFinalEnding(filmScene);
   }
 }
 
@@ -520,43 +521,34 @@ function openFinalEnding(screen) {
   const ending = document.getElementById("final-ending");
   if (!ending.open) ending.showModal();
   screen.querySelector("[tabindex='-1']").focus({ preventScroll: true });
-  if (screen.id === "final-night-scene") startFinalNight(screen);
+  if (screen.id === "final-film") startFinalFilm(screen);
 }
 
-function startFinalNight(scene) {
+function startFinalFilm(scene) {
   if (scene.dataset.started) return;
   scene.dataset.started = "true";
 
   const share = scene.querySelector(".final-share");
-  const message = scene.querySelector(".final-feather-message");
-  const feathers = [...scene.querySelectorAll(".final-feather")];
-  const messages = [
-    "本名は？",
-    "どこからきた？",
-    "何の火傷？",
-    "早く信頼して",
-    "俺を選んでくれてありがとう"
-  ];
-  let nextMessage = 0;
-  let messageTimer;
+  const film = scene.querySelector(".final-film-main");
+  const backdrop = scene.querySelector(".final-film-backdrop");
+  const playButton = scene.querySelector(".final-film-play");
+  backdrop.src = film.src;
+  backdrop.muted = true;
+  film.muted = true;
 
+  function playFilm() {
+    film.play().then(() => {
+      playButton.hidden = true;
+      backdrop.play().catch(() => { backdrop.hidden = true; });
+    }).catch(() => {
+      playButton.hidden = Boolean(film.error);
+    });
+  }
+
+  playButton.addEventListener("click", playFilm);
+  film.addEventListener("error", () => { playButton.hidden = true; });
   window.setTimeout(() => { share.hidden = false; }, 2000);
-
-  feathers.forEach((feather) => feather.addEventListener("click", () => {
-    if (nextMessage === messages.length) return;
-
-    window.clearTimeout(messageTimer);
-    message.textContent = messages[nextMessage++];
-    messageTimer = window.setTimeout(() => { message.textContent = ""; }, 3500);
-
-    if (nextMessage === messages.length) {
-      if (feathers.includes(document.activeElement)) {
-        const focusTarget = share.hidden ? scene.querySelector("h2") : share.querySelector("a");
-        focusTarget.focus({ preventScroll: true });
-      }
-      feathers.forEach((item) => { item.disabled = true; });
-    }
-  }));
+  playFilm();
 }
 
 
@@ -784,11 +776,11 @@ function setupCardGame(dialog) {
   const retryEasy = dialog.querySelector(".inn-card-retry-easy");
   const keyword = dialog.querySelector(".inn-card-keyword");
   const patterns = [...dialog.querySelectorAll("template[data-card-art]")];
-  const arrangeInstruction = "荼毘「そろったペアは表のままにするか、裏返すか選べ。\n俺の【記憶を確かめたい】絵柄だけ表にして見せろ」";
+  const arrangeInstruction = "荼毘「そろったペアは表のままにするか、裏返すか選べ」\n　　「俺の【記憶を確かめたい】絵柄だけ表にして見せろ」";
   const remembered = new Map();
   let cards = [];
   let phase = "arrange";
-  let memoryLimit = 8;
+  let memoryLimit = 3;
   let actor = "you";
   let points = { you: 0, dabi: 0 };
   let first = null;
@@ -1034,7 +1026,7 @@ function setupCardGame(dialog) {
     openScene("あァお前、覚えてるんだな。じゃあ、もう一度やろうぜ、神経衰弱");
   });
   function beginDuel(easy = false) {
-    memoryLimit = easy ? 3 : 8;
+    memoryLimit = easy ? 1 : 3;
     deal("duel");
     if (easy) instruction.textContent = `イージーモード。${instruction.textContent}`;
     cards[0].focus();
