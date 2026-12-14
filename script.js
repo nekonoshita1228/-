@@ -743,12 +743,14 @@ function setupCardGame(dialog) {
   const sceneLine = dialog.querySelector(".inn-card-scene-line");
   const startDuel = dialog.querySelector(".inn-card-start");
   const retry = dialog.querySelector(".inn-card-retry");
+  const retryEasy = dialog.querySelector(".inn-card-retry-easy");
   const keyword = dialog.querySelector(".inn-card-keyword");
   const patterns = [...dialog.querySelectorAll("template[data-card-art]")];
   const arrangeInstruction = "そろったペアを表に残すか、裏に戻すか選んでください。";
   const remembered = new Map();
   let cards = [];
   let phase = "arrange";
+  let memoryLimit = 8;
   let actor = "you";
   let points = { you: 0, dabi: 0 };
   let first = null;
@@ -854,6 +856,7 @@ function setupCardGame(dialog) {
     phase = "result";
     const lost = points.you < points.dabi;
     retry.hidden = !lost;
+    retryEasy.hidden = !lost;
     openScene(lost ? "GAME OVER" : "強ェな、お前");
     if (!lost) wait(() => { keyword.textContent = "light"; }, 1000);
   }
@@ -862,7 +865,7 @@ function setupCardGame(dialog) {
     // 荼毘が判断に使えるのは、直近で実際に表になった札だけ。
     remembered.delete(card);
     remembered.set(card, card.dataset.pattern);
-    if (remembered.size > 8) remembered.delete(remembered.keys().next().value);
+    if (remembered.size > memoryLimit) remembered.delete(remembered.keys().next().value);
   }
 
   function turnOver(card) {
@@ -965,6 +968,7 @@ function setupCardGame(dialog) {
     scene.hidden = true;
     startDuel.hidden = true;
     retry.hidden = true;
+    retryEasy.hidden = true;
     keyword.textContent = "";
     actions.hidden = duel;
     score.hidden = !duel;
@@ -989,13 +993,16 @@ function setupCardGame(dialog) {
     startDuel.hidden = false;
     openScene("あァお前、覚えてるんだな。じゃあ、もう一度やろうぜ、神経衰弱");
   });
-  function beginDuel() {
+  function beginDuel(easy = false) {
+    memoryLimit = easy ? 3 : 8;
     deal("duel");
+    if (easy) instruction.textContent = `イージーモード。${instruction.textContent}`;
     cards[0].focus();
   }
 
-  startDuel.addEventListener("click", beginDuel);
-  retry.addEventListener("click", beginDuel);
+  startDuel.addEventListener("click", () => beginDuel());
+  retry.addEventListener("click", () => beginDuel());
+  retryEasy.addEventListener("click", () => beginDuel(true));
   reset.addEventListener("click", () => {
     deal("arrange");
     cards[0].focus();
