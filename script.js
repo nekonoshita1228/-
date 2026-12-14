@@ -195,6 +195,8 @@ function showLiberationSite(withTransition = true) {
     if (themeColor) themeColor.setAttribute("content", "#080909");
     window.scrollTo(0, 0);
     transitionScreen.classList.remove("is-active");
+    const snowScene = document.getElementById("final-snow-scene");
+    if (snowScene && !snowScene.hidden) openFinalEnding(snowScene);
   };
 
   if (withTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -225,11 +227,13 @@ function initialize() {
   renderPuzzleFields();
   setupMobileMenu();
   setupClockPuzzle();
-  setupFinalPuzzle();
+  setupInnGames();
+  document.getElementById("final-ending").addEventListener("cancel", (event) => event.preventDefault());
 
   if (PUZZLES.length > 0 && solvedIds.size === PUZZLES.length) {
     showLiberationSite(false);
   }
+  setupFinalPuzzle();
 }
 
 
@@ -481,10 +485,14 @@ function showFinalSequence() {
 
   clearScreen.hidden = false;
   dabiScreen.hidden = true;
+  openFinalEnding(clearScreen);
+  const landscape = new Image();
+  landscape.src = "images/final-landscape.jpg";
 
   window.setTimeout(() => {
     clearScreen.hidden = true;
     dabiScreen.hidden = false;
+    openFinalEnding(dabiScreen);
   }, 3000);
 
   window.setTimeout(() => {
@@ -502,7 +510,16 @@ function showFinalSnow() {
   if (puzzle) puzzle.hidden = true;
   if (clearScreen) clearScreen.hidden = true;
   if (dabiScreen) dabiScreen.hidden = true;
-  if (snowScene) snowScene.hidden = false;
+  if (snowScene) {
+    snowScene.hidden = false;
+    if (!liberationSite.hidden) openFinalEnding(snowScene);
+  }
+}
+
+function openFinalEnding(screen) {
+  const ending = document.getElementById("final-ending");
+  if (!ending.open) ending.showModal();
+  screen.querySelector("[tabindex='-1']").focus({ preventScroll: true });
 }
 
 
@@ -511,5 +528,485 @@ window.resetGunkenSanso = function resetGunkenSanso() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn(error); }
   window.location.reload();
 };
+
+function setupInnGames() {
+  const sheetGame = document.getElementById("sheet-game");
+  const cardGame = document.getElementById("card-game");
+  if (!sheetGame || !cardGame) return;
+
+  const startSheetGame = setupSheetGame(sheetGame);
+  const resumeCardGame = setupCardGame(cardGame);
+  document.querySelectorAll("[data-inn-game]").forEach((trigger) => {
+    const dialog = document.getElementById(trigger.dataset.innGame);
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.addEventListener("click", () => {
+      dialog.showModal();
+      if (dialog === sheetGame) startSheetGame();
+      else resumeCardGame();
+    });
+  });
+}
+
+function setupSheetGame(dialog) {
+  const lines = [
+    "ホークス「【もうひと眠り】とかいうから二度寝しちゃったよ……」",
+    "ホークス「よし、これでベッドを探ったことは荼毘にバレない。アレ？」",
+    "ホークス「違うな。昨夜の状態に戻さないと……クソッ、呼び出しだ」",
+    "ホークスは出て行ってしまい、部屋には誰もいません。",
+    "あなたは壁に潜んでいる荼ホのシーツ交換屋さんです。",
+    "まず荼毘のためにシーツを【正しい色】に交換しましょう。",
+    "次に、ホークスの隠ぺい工作のためにアイテムを昨夜と同じ位置に置きましょう。",
+    "ベッドメイクができたら【完成】ボタンを押してください。"
+  ];
+  const solution = { window: "candle", chest: "glass", "under-bed": "feather" };
+  const openingDuration = 4800;
+  const room = dialog.querySelector(".sheet-room");
+  const linen = dialog.querySelector(".sheet-linen");
+  const dialogue = dialog.querySelector(".sheet-dialogue");
+  const line = document.getElementById("sheet-line");
+  const next = dialog.querySelector(".sheet-next");
+  const controls = dialog.querySelector(".sheet-controls");
+  const status = document.getElementById("sheet-status");
+  const description = document.getElementById("sheet-opening-description");
+  const swatches = [...dialog.querySelectorAll("[data-color]")];
+  const items = [...dialog.querySelectorAll("[data-item]")];
+  const spots = [...room.querySelectorAll("[data-spot]")];
+  const placementControls = dialog.querySelector(".sheet-placement");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const placed = new Map();
+  let selected = null;
+  let color = "白";
+  let lineIndex = 0;
+  let openingTimer;
+  let sheetAnimation;
+
+  function itemButton(key) {
+    return items.find((item) => item.dataset.item === key);
+  }
+
+  function itemName(key) {
+    return itemButton(key).querySelector("span").textContent;
+  }
+
+  const placementButtons = new Map(spots.map((spot) => {
+    const button = document.createElement("button");
+    const label = document.createElement("span");
+    const detail = document.createElement("small");
+    button.type = "button";
+    label.textContent = spot.dataset.label;
+    button.append(label, detail);
+    placementControls.append(button);
+    button.addEventListener("click", () => placeItem(spot.dataset.spot));
+    spot.addEventListener("click", () => placeItem(spot.dataset.spot));
+    return [spot.dataset.spot, detail];
+  }));
+
+  function showSpotItem(spot, key) {
+    spot.querySelector("img")?.remove();
+    if (key) spot.prepend(itemButton(key).querySelector("img").cloneNode());
+    const detail = key ? itemName(key) : "空";
+    spot.setAttribute("aria-label", `${spot.dataset.label}、${detail}`);
+    placementButtons.get(spot.dataset.spot).textContent = detail;
+  }
+
+  function renderPlacements() {
+    spots.forEach((spot) => showSpotItem(spot, placed.get(spot.dataset.spot)));
+    const placedItems = [...placed.values()];
+    items.forEach((item) => {
+      const key = item.dataset.item;
+      item.setAttribute("aria-pressed", String(key === selected));
+      item.toggleAttribute("data-placed", placedItems.includes(key));
+    });
+  }
+
+  function placeItem(key) {
+    if (room.dataset.mode !== "playing") return;
+    const previous = placed.get(key);
+    if (selected) {
+      for (const [position, item] of placed) {
+        if (item === selected) placed.delete(position);
+      }
+      placed.set(key, selected);
+      status.textContent = `${itemName(selected)}を置きました。`;
+      selected = null;
+    } else if (previous) {
+      placed.delete(key);
+      status.textContent = `${itemName(previous)}を手元に戻しました。`;
+    } else {
+      status.textContent = "先に置くアイテムを選んでください。";
+    }
+    renderPlacements();
+  }
+
+  function changeSheet(swatch, animate) {
+    color = swatch.dataset.color;
+    swatches.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === swatch));
+    });
+    room.style.setProperty("--linen", swatch.style.getPropertyValue("--swatch"));
+    sheetAnimation?.cancel();
+    if (animate && !reducedMotion.matches) {
+      sheetAnimation = linen.animate([
+        { opacity: .35 },
+        { opacity: .65 }
+      ], { duration: 340, easing: "ease-out" });
+    }
+  }
+
+  swatches.forEach((swatch) => {
+    swatch.addEventListener("click", () => {
+      if (color === swatch.dataset.color) return;
+      changeSheet(swatch, true);
+      status.textContent = `${color}のシーツに替えました。`;
+    });
+  });
+
+  items.forEach((item) => {
+    item.addEventListener("click", () => {
+      const key = item.dataset.item;
+      selected = selected === key ? null : key;
+      items.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.item === selected)));
+      status.textContent = selected ? `${itemName(selected)}の置き場所を選んでください。` : "";
+    });
+  });
+
+  next.addEventListener("click", () => {
+    lineIndex += 1;
+    line.textContent = lines[lineIndex];
+    if (lineIndex !== lines.length - 1) return;
+    next.hidden = true;
+    controls.hidden = false;
+    room.dataset.mode = "playing";
+    spots.forEach((spot) => {
+      spot.removeAttribute("tabindex");
+      spot.removeAttribute("aria-hidden");
+    });
+    swatches[0].focus({ preventScroll: true });
+  });
+
+  dialog.querySelector(".sheet-complete").addEventListener("click", () => {
+    const allItemsCorrect = Object.entries(solution).every(([spot, item]) => placed.get(spot) === item);
+    status.textContent = color === "灰色" && allItemsCorrect
+      ? "完成！　昨夜と同じ状態に戻せました。"
+      : "昨夜の状態と違うようです。もう一度確認しましょう。";
+  });
+
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) window.clearTimeout(openingTimer);
+  });
+
+  return function start() {
+    window.clearTimeout(openingTimer);
+    placed.clear();
+    selected = null;
+    lineIndex = 0;
+    line.textContent = "";
+    status.textContent = "";
+    dialogue.hidden = true;
+    controls.hidden = true;
+    next.hidden = false;
+    changeSheet(swatches[0], false);
+    renderPlacements();
+
+    room.dataset.mode = "opening";
+    room.style.setProperty("--opening-duration", `${openingDuration}ms`);
+    spots.forEach((spot) => {
+      spot.tabIndex = -1;
+      spot.setAttribute("aria-hidden", "true");
+      showSpotItem(spot, solution[spot.dataset.spot]);
+    });
+    description.textContent = "薄暗い部屋。窓際には青い炎のアロマキャンドル、チェストの上には氷の入ったグラス、ベッドの下にはホークスの羽根があります。";
+    openingTimer = window.setTimeout(() => {
+      if (!dialog.open) return;
+      room.dataset.mode = "dialogue";
+      renderPlacements();
+      dialogue.hidden = false;
+      line.textContent = lines[0];
+      next.focus({ preventScroll: true });
+    }, openingDuration);
+  };
+}
+
+function setupCardGame(dialog) {
+  const play = dialog.querySelector(".inn-card-play");
+  const deck = dialog.querySelector(".inn-deck");
+  const instruction = document.getElementById("card-instruction");
+  const status = document.getElementById("card-status");
+  const score = dialog.querySelector(".inn-card-score");
+  const choicePanel = dialog.querySelector(".inn-pair-choice");
+  const keep = dialog.querySelector(".inn-pair-up");
+  const flipBack = dialog.querySelector(".inn-pair-down");
+  const actions = dialog.querySelector(".inn-card-actions");
+  const reset = dialog.querySelector(".inn-deck-reset");
+  const check = dialog.querySelector(".inn-card-check");
+  const scene = dialog.querySelector(".inn-card-scene");
+  const sceneLine = dialog.querySelector(".inn-card-scene-line");
+  const startDuel = dialog.querySelector(".inn-card-start");
+  const retry = dialog.querySelector(".inn-card-retry");
+  const keyword = dialog.querySelector(".inn-card-keyword");
+  const patterns = [...dialog.querySelectorAll("template[data-card-art]")];
+  const arrangeInstruction = "そろったペアを表に残すか、裏に戻すか選んでください。";
+  const remembered = new Map();
+  let cards = [];
+  let phase = "arrange";
+  let actor = "you";
+  let points = { you: 0, dabi: 0 };
+  let first = null;
+  let choice = null;
+  let scheduled = null;
+  let timer = null;
+
+  function resume() {
+    if (!scheduled || timer !== null || !dialog.open) return;
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (!dialog.open) return;
+      const { action } = scheduled;
+      scheduled = null;
+      action();
+    }, scheduled.delay);
+  }
+
+  function wait(action, delay) {
+    scheduled = { action, delay };
+    resume();
+  }
+
+  function updateArrangeControls() {
+    check.disabled = Boolean(first || choice || scheduled);
+    choicePanel.hidden = !choice;
+  }
+
+  function showCard(card, state) {
+    card.dataset.state = state;
+    const label = state === "down" ? "裏向き" : card.dataset.pattern;
+    const owner = { kept: "、表に残したペア", you: "、あなたのペア", dabi: "、荼毘のペア" }[state] || "";
+    card.setAttribute("aria-label", `カード${card.dataset.position}、${label}${owner}`);
+    card.setAttribute("aria-disabled", String(state === "you" || state === "dabi"));
+  }
+
+  function samePattern(left, right) {
+    return left.dataset.pattern === right.dataset.pattern;
+  }
+
+  function revealForChoice(pair) {
+    choice = pair;
+    pair.forEach((card) => showCard(card, "open"));
+    updateArrangeControls();
+    status.textContent = pair[0].dataset.pattern;
+    keep.focus({ preventScroll: true });
+    choicePanel.scrollIntoView({ block: "nearest" });
+  }
+
+  function commitChoice(state) {
+    if (!choice) return;
+    const pair = choice;
+    choice = null;
+    pair.forEach((card) => showCard(card, state));
+    updateArrangeControls();
+    pair[0].focus({ preventScroll: true });
+  }
+
+  function arrange(card) {
+    if (choice || scheduled) return;
+    if (instruction.textContent !== arrangeInstruction) instruction.textContent = arrangeInstruction;
+    if (card === first) {
+      showCard(card, "down");
+      first = null;
+      status.textContent = "";
+    } else if (!first && card.dataset.state === "kept") {
+      revealForChoice(cards.filter((other) => samePattern(card, other)));
+      return;
+    } else if (card.dataset.state === "down") {
+      showCard(card, "open");
+      status.textContent = card.dataset.pattern;
+      if (!first) {
+        first = card;
+      } else {
+        const pair = [first, card];
+        first = null;
+        if (samePattern(...pair)) {
+          revealForChoice(pair);
+          return;
+        }
+        wait(() => {
+          pair.forEach((item) => showCard(item, "down"));
+          updateArrangeControls();
+        }, 900);
+      }
+    }
+    updateArrangeControls();
+  }
+
+  function openScene(message) {
+    play.hidden = true;
+    scene.hidden = false;
+    sceneLine.textContent = message;
+    sceneLine.focus();
+  }
+
+  function renderScore() {
+    const turn = actor === "you" ? "あなた" : "荼毘";
+    score.textContent = `あなた ${points.you}組　／　荼毘 ${points.dabi}組　｜　${turn}の番`;
+  }
+
+  function finishDuel() {
+    phase = "result";
+    const lost = points.you < points.dabi;
+    retry.hidden = !lost;
+    openScene(lost ? "GAME OVER" : "強ェな、お前");
+    if (!lost) wait(() => { keyword.textContent = "light"; }, 1000);
+  }
+
+  function remember(card) {
+    // 荼毘が判断に使えるのは、直近で実際に表になった札だけ。
+    remembered.delete(card);
+    remembered.set(card, card.dataset.pattern);
+    if (remembered.size > 8) remembered.delete(remembered.keys().next().value);
+  }
+
+  function turnOver(card) {
+    showCard(card, "open");
+    remember(card);
+  }
+
+  function resolveTurn(left, right) {
+    if (samePattern(left, right)) {
+      showCard(left, actor);
+      showCard(right, actor);
+      remembered.delete(left);
+      remembered.delete(right);
+      points[actor] += 1;
+      renderScore();
+      if (points.you + points.dabi === patterns.length) {
+        wait(finishDuel, 650);
+        return;
+      }
+    } else {
+      showCard(left, "down");
+      showCard(right, "down");
+      actor = actor === "you" ? "dabi" : "you";
+      if (actor === "dabi") status.textContent = "";
+      renderScore();
+    }
+    if (actor === "dabi") wait(dabiTurn, 650);
+  }
+
+  function playerTurn(card) {
+    if (actor !== "you" || scheduled || card.dataset.state !== "down") return;
+    turnOver(card);
+    status.textContent = card.dataset.pattern;
+    if (!first) {
+      first = card;
+      return;
+    }
+    const left = first;
+    first = null;
+    wait(() => resolveTurn(left, card), 850);
+  }
+
+  function dabiTurn() {
+    const down = () => cards.filter((card) => card.dataset.state === "down");
+    const knownMate = (card, available) => {
+      const seen = remembered.get(card);
+      return seen && available.find((other) => other !== card && remembered.get(other) === seen);
+    };
+    const explore = (available) => {
+      const unknown = available.filter((card) => !remembered.has(card));
+      const pool = unknown.length ? unknown : available;
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    const available = down();
+    const left = available.find((card) => knownMate(card, available)) || explore(available);
+    turnOver(left);
+    wait(() => {
+      const remaining = down();
+      const right = knownMate(left, remaining) || explore(remaining);
+      turnOver(right);
+      wait(() => resolveTurn(left, right), 850);
+    }, 620);
+  }
+
+  function deal(mode) {
+    window.clearTimeout(timer);
+    timer = null;
+    scheduled = null;
+    first = null;
+    choice = null;
+    phase = mode;
+    actor = "you";
+    points = { you: 0, dabi: 0 };
+    remembered.clear();
+    const order = [...patterns, ...patterns];
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    cards = order.map((pattern, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "inn-playing-card";
+      card.dataset.pattern = pattern.dataset.cardArt;
+      card.dataset.goal = String(pattern.hasAttribute("data-goal"));
+      card.dataset.position = index + 1;
+      card.append(pattern.content.cloneNode(true));
+      showCard(card, "down");
+      card.addEventListener("click", () => {
+        if (phase === "arrange") arrange(card);
+        else if (phase === "duel") playerTurn(card);
+      });
+      return card;
+    });
+    deck.replaceChildren(...cards);
+    updateArrangeControls();
+    const duel = mode === "duel";
+    play.hidden = false;
+    scene.hidden = true;
+    startDuel.hidden = true;
+    retry.hidden = true;
+    keyword.textContent = "";
+    actions.hidden = duel;
+    score.hidden = !duel;
+    renderScore();
+    instruction.textContent = duel
+      ? "同じ柄を2枚そろえると1組獲得。ペアを取った人が続けてめくれます。"
+      : arrangeInstruction;
+    status.textContent = "";
+  }
+
+  keep.addEventListener("click", () => commitChoice("kept"));
+  flipBack.addEventListener("click", () => commitChoice("down"));
+  check.addEventListener("click", () => {
+    if (phase !== "arrange" || first || choice || scheduled) return;
+    const correct = cards.every((card) =>
+      (card.dataset.state === "kept") === (card.dataset.goal === "true"));
+    if (!correct) {
+      instruction.textContent = "……表にする柄を、もう一度考えてみろ。";
+      return;
+    }
+    phase = "intro";
+    startDuel.hidden = false;
+    openScene("あァお前、覚えてるんだな。じゃあ、もう一度やろうぜ、神経衰弱");
+  });
+  function beginDuel() {
+    deal("duel");
+    cards[0].focus();
+  }
+
+  startDuel.addEventListener("click", beginDuel);
+  retry.addEventListener("click", beginDuel);
+  reset.addEventListener("click", () => {
+    deal("arrange");
+    cards[0].focus();
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    window.clearTimeout(timer);
+    timer = null;
+  });
+  deal("arrange");
+  return resume;
+}
 
 initialize();
