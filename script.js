@@ -195,8 +195,8 @@ function showLiberationSite(withTransition = true) {
     if (themeColor) themeColor.setAttribute("content", "#080909");
     window.scrollTo(0, 0);
     transitionScreen.classList.remove("is-active");
-    const snowScene = document.getElementById("final-snow-scene");
-    if (snowScene && !snowScene.hidden) openFinalEnding(snowScene);
+    const nightScene = document.getElementById("final-night-scene");
+    if (nightScene && !nightScene.hidden) openFinalEnding(nightScene);
   };
 
   if (withTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -470,7 +470,7 @@ function setupFinalPuzzle() {
   }
 
   if (alreadyCleared) {
-    showFinalSnow();
+    showFinalNight();
   }
 }
 
@@ -487,7 +487,7 @@ function showFinalSequence() {
   dabiScreen.hidden = true;
   openFinalEnding(clearScreen);
   const landscape = new Image();
-  landscape.src = "images/final-landscape.jpg";
+  landscape.src = "images/final-night-sky.webp";
 
   window.setTimeout(() => {
     clearScreen.hidden = true;
@@ -497,22 +497,22 @@ function showFinalSequence() {
 
   window.setTimeout(() => {
     dabiScreen.hidden = true;
-    showFinalSnow();
+    showFinalNight();
   }, 8500);
 }
 
-function showFinalSnow() {
+function showFinalNight() {
   const puzzle = document.getElementById("final-puzzle");
   const clearScreen = document.getElementById("final-clear-screen");
   const dabiScreen = document.getElementById("final-dabi-screen");
-  const snowScene = document.getElementById("final-snow-scene");
+  const nightScene = document.getElementById("final-night-scene");
 
   if (puzzle) puzzle.hidden = true;
   if (clearScreen) clearScreen.hidden = true;
   if (dabiScreen) dabiScreen.hidden = true;
-  if (snowScene) {
-    snowScene.hidden = false;
-    if (!liberationSite.hidden) openFinalEnding(snowScene);
+  if (nightScene) {
+    nightScene.hidden = false;
+    if (!liberationSite.hidden) openFinalEnding(nightScene);
   }
 }
 
@@ -520,6 +520,43 @@ function openFinalEnding(screen) {
   const ending = document.getElementById("final-ending");
   if (!ending.open) ending.showModal();
   screen.querySelector("[tabindex='-1']").focus({ preventScroll: true });
+  if (screen.id === "final-night-scene") startFinalNight(screen);
+}
+
+function startFinalNight(scene) {
+  if (scene.dataset.started) return;
+  scene.dataset.started = "true";
+
+  const share = scene.querySelector(".final-share");
+  const message = scene.querySelector(".final-feather-message");
+  const feathers = [...scene.querySelectorAll(".final-feather")];
+  const messages = [
+    "本名は？",
+    "どこからきた？",
+    "何の火傷？",
+    "早く信頼して",
+    "俺を選んでくれてありがとう"
+  ];
+  let nextMessage = 0;
+  let messageTimer;
+
+  window.setTimeout(() => { share.hidden = false; }, 2000);
+
+  feathers.forEach((feather) => feather.addEventListener("click", () => {
+    if (nextMessage === messages.length) return;
+
+    window.clearTimeout(messageTimer);
+    message.textContent = messages[nextMessage++];
+    messageTimer = window.setTimeout(() => { message.textContent = ""; }, 3500);
+
+    if (nextMessage === messages.length) {
+      if (feathers.includes(document.activeElement)) {
+        const focusTarget = share.hidden ? scene.querySelector("h2") : share.querySelector("a");
+        focusTarget.focus({ preventScroll: true });
+      }
+      feathers.forEach((item) => { item.disabled = true; });
+    }
+  }));
 }
 
 
@@ -687,7 +724,7 @@ function setupSheetGame(dialog) {
   dialog.querySelector(".sheet-complete").addEventListener("click", () => {
     const allItemsCorrect = Object.entries(solution).every(([spot, item]) => placed.get(spot) === item);
     status.textContent = color === "灰色" && allItemsCorrect
-      ? "完成！　昨夜と同じ状態に戻せました。"
+      ? "完成！　昨夜と同じ状態に戻せました。【light】"
       : "昨夜の状態と違うようです。もう一度確認しましょう。";
   });
 
@@ -729,6 +766,7 @@ function setupSheetGame(dialog) {
 
 function setupCardGame(dialog) {
   const play = dialog.querySelector(".inn-card-play");
+  const help = dialog.querySelector(".inn-game-help");
   const deck = dialog.querySelector(".inn-deck");
   const instruction = document.getElementById("card-instruction");
   const status = document.getElementById("card-status");
@@ -746,7 +784,7 @@ function setupCardGame(dialog) {
   const retryEasy = dialog.querySelector(".inn-card-retry-easy");
   const keyword = dialog.querySelector(".inn-card-keyword");
   const patterns = [...dialog.querySelectorAll("template[data-card-art]")];
-  const arrangeInstruction = "荼毘「そろったペアは表のままにするか、裏返すか選べ。【俺に確かめたい】絵柄だけ【表】にして【見せろ】」";
+  const arrangeInstruction = "荼毘「そろったペアは表のままにするか、裏返すか選べ。\n俺の【記憶を確かめたい】絵柄だけ表にして見せろ」";
   const remembered = new Map();
   let cards = [];
   let phase = "arrange";
@@ -855,10 +893,11 @@ function setupCardGame(dialog) {
   function finishDuel() {
     phase = "result";
     const lost = points.you < points.dabi;
+    help.hidden = lost;
     retry.hidden = !lost;
     retryEasy.hidden = !lost;
     openScene(lost ? "GAME OVER" : "強ェな、お前");
-    if (!lost) wait(() => { keyword.textContent = "light"; }, 1000);
+    if (!lost) wait(() => { keyword.textContent = "【angel】"; }, 1000);
   }
 
   function remember(card) {
@@ -965,6 +1004,7 @@ function setupCardGame(dialog) {
     updateArrangeControls();
     const duel = mode === "duel";
     play.hidden = false;
+    help.hidden = false;
     scene.hidden = true;
     startDuel.hidden = true;
     retry.hidden = true;
@@ -974,7 +1014,7 @@ function setupCardGame(dialog) {
     score.hidden = !duel;
     renderScore();
     instruction.textContent = duel
-      ? "同じ柄を2枚そろえると1組獲得。ペアを取った人が続けてめくれます。"
+      ? "同じ柄を2枚そろえろ。ペアを取ったら続けてめくれる。"
       : arrangeInstruction;
     status.textContent = "";
   }
