@@ -746,7 +746,7 @@ function setupCardGame(dialog) {
   const retryEasy = dialog.querySelector(".inn-card-retry-easy");
   const keyword = dialog.querySelector(".inn-card-keyword");
   const patterns = [...dialog.querySelectorAll("template[data-card-art]")];
-  const arrangeInstruction = "そろったペアを表に残すか、裏に戻すか選んでください。";
+  const arrangeInstruction = "荼毘「そろったペアは表のままにするか、裏返すか選べ。【俺に確かめたい】絵柄だけ【表】にして【見せろ】」";
   const remembered = new Map();
   let cards = [];
   let phase = "arrange";
