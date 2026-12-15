@@ -190,7 +190,7 @@ function showLiberationSite(withTransition = true) {
     innSite.hidden = true;
     liberationSite.hidden = false;
     document.body.classList.add("is-liberation");
-    document.title = "超常解放戦線 | INTERNAL NETWORK";
+    document.title = "異能解放軍 | INTERNAL NETWORK";
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.setAttribute("content", "#080909");
     window.scrollTo(0, 0);
