@@ -8,7 +8,7 @@
 
 const PUZZLES = [
   { id: "puzzle-1", label: "第一パスワード", answer: ["circle"] },
-  { id: "puzzle-2", label: "第二パスワード", answer: ["villan"] },
+  { id: "puzzle-2", label: "第二パスワード", answer: ["villain"] },
   { id: "puzzle-3", label: "第三パスワード", answer: ["light"] },
   { id: "puzzle-4", label: "第四パスワード", answer: ["angel"] }
 ];
