@@ -1,7 +1,7 @@
 // シーツ交換成功時の会話。下の「」内を自由に変更してください。
 const SHEET_SUCCESS_TALK = [
   "荼毘「……シーツ替えた？」",
-  "ホークス「え？　知らんけど？」"
+  "ホークス「俺は替えてませんよ？」"
 ];
 
 /*
@@ -14,11 +14,12 @@ const SHEET_SUCCESS_TALK = [
 
 const PUZZLES = [
   { id: "puzzle-1", label: "第一パスワード", answer: ["circle"] },
-  { id: "puzzle-2", label: "第二パスワード", answer: ["villain"] },
+  { id: "puzzle-2", label: "第二パスワード", answer: ["Villain"] },
   { id: "puzzle-3", label: "第三パスワード", answer: ["light"] },
   { id: "puzzle-4", label: "第四パスワード", answer: ["angel"] }
 ];
 
+const SHEET_CLEAR_KEY = "gungaSansoSheetClear_v1";
 const STORAGE_KEY = "gungaSansoProgress_v1";
 const innSite = document.getElementById("inn-site");
 const liberationSite = document.getElementById("liberation-site");
@@ -71,7 +72,7 @@ function saveProgress() {
 function normalizeAnswer(value) {
   return String(value ?? "")
     .normalize("NFKC")
-    .toLocaleLowerCase("ja")
+    .toLowerCase()
     .replace(/[\s\u3000]+/g, "")
     .trim();
 }
@@ -571,7 +572,7 @@ function startFinalFilm(scene) {
 
 // 管理者用：ブラウザの開発者コンソールで resetGungaSanso() を実行すると、進行状況を消去できます。
 window.resetGungaSanso = function resetGungaSanso() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn(error); }
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SHEET_CLEAR_KEY); } catch (error) { console.warn(error); }
   window.location.reload();
 };
 
@@ -741,6 +742,16 @@ function setupSheetGame(dialog) {
 
   const success = dialog.querySelector(".sheet-success");
   const replay = dialog.querySelector(".sheet-replay");
+  const direct = dialog.querySelector(".sheet-direct");
+  const heading = dialog.querySelector("h2");
+  const normalTitle = heading.textContent;
+  let unlocked = false;
+  try { unlocked = localStorage.getItem(SHEET_CLEAR_KEY) === "1"; } catch {}
+  direct.addEventListener("click", () => {
+    if (shift || !unlocked) return;
+    count = 0;
+    newRoom();
+  });
   const legend = controls.querySelector("legend");
   const clue = legend.textContent;
   const over = document.getElementById("sheet-over");
@@ -755,13 +766,19 @@ function setupSheetGame(dialog) {
 
   function gameOver() {
     exit.hidden = title.hidden = true;
-    over.classList.remove("broken");
+    over.classList.remove("broken", "burning");
+    const canvas = over.querySelector("canvas");
+    canvas.width = 1;
     over.showModal();
     window.setTimeout(() => over.classList.add("broken"), 3200);
     window.setTimeout(() => {
+      over.classList.add("burning");
+      blueFire(canvas, reducedMotion.matches);
+    }, 4100);
+    window.setTimeout(() => {
       exit.hidden = title.hidden = false;
       exit.focus();
-    }, 4050);
+    }, 6200);
   }
 
   function pick(pool) {
@@ -797,6 +814,7 @@ function setupSheetGame(dialog) {
       return;
     }
     room.dataset.mode = "done";
+    direct.hidden = true;
     if (shift) {
       count++;
       if (count === 3) return gameOver();
@@ -804,6 +822,8 @@ function setupSheetGame(dialog) {
     }
     status.textContent = "完成！　昨夜と同じ状態に戻せました。\n【light】";
     dialog.querySelector(".sheet-talk").textContent = SHEET_SUCCESS_TALK.join("\n");
+    unlocked = true;
+    try { localStorage.setItem(SHEET_CLEAR_KEY, "1"); } catch {}
     success.hidden = false;
     replay.focus({preventScroll:true});
     status.scrollIntoView({block:"center"});
@@ -816,6 +836,8 @@ function setupSheetGame(dialog) {
   return () => start(false);
   function start(extra) {
     shift = extra;
+    direct.hidden = shift || !unlocked;
+    heading.textContent = shift ? "シーツ交換屋さん" : normalTitle;
     if (!shift) {
       target = "灰色";
       solution = original;
@@ -1162,3 +1184,56 @@ function setupCardGame(dialog) {
 }
 
 initialize();
+// 蒼炎は小さなキャンバスに描き、上昇する乱流を重ねて炎の輪郭を作る。
+function blueFire(canvas, still) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const ratio = canvas.clientWidth / (canvas.clientHeight || 1) || 1;
+  const w = canvas.width = Math.max(100, Math.round(300 * Math.min(1, ratio)));
+  const h = canvas.height = Math.max(100, Math.round(300 / Math.max(1, ratio)));
+  const image = ctx.createImageData(w,h), pixels = image.data;
+  const rand = Float32Array.from({length:65536}, () => Math.random());
+  const smooth = x => x*x*(3-2*x);
+  const limit = x => Math.min(1,Math.max(0,x));
+  function noise(x,y) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const a = smooth(x-i), b = smooth(y-j);
+    const k = (i+256*j)&65535;
+    return (1-b)*(rand[k]*(1-a)+rand[(k+1)&65535]*a)
+        + b*(rand[(k+256)&65535]*(1-a)+rand[(k+257)&65535]*a);
+  }
+  const palette = [[3,8,45,0],[12,21,140,158],[14,60,242,240],[0,145,255,255],
+    [30,218,255,255],[155,247,255,255],[232,255,255,255]];
+  const table = new Uint8ClampedArray(1024);
+  for(let n=0;n<256;n++){
+    const x=n*6/255,i=Math.min(5,Math.floor(x));
+    for(let k=0;k<4;k++)table[n*4+k]=palette[i][k]+(palette[i+1][k]-palette[i][k])*(x-i);
+  }
+  function paint(t){
+    const front = 1.46 - 2.16*smooth(limit(t/1.25));
+    const scale = Math.min(w,h);
+    for(let y=0,p=0;y<h;y++){
+      const v=y/h, rise=2.6*y/scale+t*3.7;
+      for(let x=0;x<w;x++,p+=4){
+        const u=5*x/scale;
+        const curl=noise(u*.72,rise*.8)-.5;
+        const z=u+curl*.95+.25*noise(u*3,rise*2);
+        const plume=noise(z,rise)+.48*noise(z*2.3,rise*2.1)+.23*noise(z*5,rise*4.6);
+        const heat=limit((v-front)*1.6+plume-.84);
+        const idx=4*Math.floor(255*heat*(limit(.13+.49*plume+.10*v)));
+        pixels[p]=table[idx];pixels[p+1]=table[idx+1];pixels[p+2]=table[idx+2];pixels[p+3]=table[idx+3];
+      }
+    }
+    ctx.putImageData(image,0,0);
+  }
+  if(still){paint(1.3);return}
+  const start=performance.now();
+  let last=-50;
+  function frame(now){
+    if(!canvas.closest('dialog').open)return;
+    const elapsed=now-start;
+    if(elapsed-last>=32){paint(Math.min(2,elapsed/1000));last=elapsed}
+    if(elapsed<2000)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}

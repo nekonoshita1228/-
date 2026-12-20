@@ -1097,6 +1097,7 @@ body:has(.inn-game[open]) { overflow: hidden; }
 /* シーツ交換屋さんの客室 */
 .inn-sheet-game { width: min(37rem, calc(100% - 1.5rem)); }
 .sheet-room {
+  container-type: inline-size;
   --linen: #f0ede4;
   position: relative;
   isolation: isolate;
@@ -1159,14 +1160,18 @@ body:has(.inn-game[open]) { overflow: hidden; }
 .sheet-spot img {
   position: absolute;
   bottom: 0;
-  width: min(74%, 56px);
-  height: 88%;
+  left: 50%; translate: -50% 0;
+  width: 112%;
+  width: min(20cqw, 98px);
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   object-position: bottom;
   pointer-events: none;
 }
-.sheet-spot[data-spot="chest"] img { height: 72%; }
-.sheet-spot[data-spot="under-bed"] img { bottom: 11%; height: 48%; }
+.sheet-spot[data-spot="chest"] img { width: 100%; width: min(18cqw, 88px); }
+.sheet-spot[data-spot="under-bed"] img { bottom: 11%; width: 90%; width: min(16cqw, 80px); }
+.sheet-spot img ~ span { top: 100%; }
 .sheet-spot span {
   position: absolute;
   right: 0;
@@ -1255,10 +1260,12 @@ body:has(.inn-game[open]) { overflow: hidden; }
 .sheet-items button {
   display: grid;
   place-items: center;
-  grid-template-rows: 33px auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 60px auto;
+  row-gap: 3px;
   line-height: 1.35;
 }
-.sheet-items button img { width: 38px; height: 33px; object-fit: contain; }
+.sheet-items button img { width: min(60px, 100%); height: 60px; object-fit: contain; }
 .sheet-items button[data-placed] img { opacity: .6; }
 .sheet-placement button { line-height: 1.35; background: #eee6d7; }
 .sheet-placement button small {
@@ -1372,3 +1379,42 @@ body:has(.final-ending[open]) { overflow: hidden; }
   #sheet-over.broken svg { animation:none; opacity:.3; }
   #sheet-over.broken path { animation:none; }
 }
+
+.inn-sheet-game .sheet-direct {
+  display:block; margin:0 auto .85rem; padding:.55rem 1rem;
+  min-height:44px; font:inherit; font-weight:700; color:#405448;
+  background:#f6f4eb; border:1px solid #9da99c; border-radius:2rem;
+  cursor:pointer;
+}
+.inn-sheet-game .sheet-direct:hover { background:#e3eadf; }
+.inn-sheet-game .sheet-direct[hidden] {display:none}
+
+.inn-card-rematch .inn-card-retry-easy { padding:.42rem .75rem; background:#fff9eb; border-color:#ac5436; font-weight:700; }
+.inn-card-retry-easy span { display:block; white-space:nowrap; color:#a43a24; font-size:.82rem; line-height:1.4; }
+#sheet-over .slit {
+  position:absolute; left:50%; top:44%; width:min(86vw,86vh,720px);
+  transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+  filter:drop-shadow(0 0 6px #2d9aff) drop-shadow(0 0 20px #003bac);
+}
+#sheet-over .slit img {
+  display:block; width:100%;
+  clip-path:polygon(0 53%,13% 39%,20% 36%,38% 19%,49% 24%,63% 17%,82% 36%,100% 67%,90% 65%,82% 62%,64% 74%,51% 69%,38% 76%,20% 61%,13% 60%);
+}
+#sheet-over.broken .slit {animation: glimpse 1.07s .18s both}
+@keyframes glimpse {
+  0% {opacity:0; clip-path:inset(49% 40% 50%)}
+  17%,80% {opacity:1;clip-path:inset(0)}
+  100% {opacity:0;clip-path:inset(0)}
+}
+#sheet-over .fire {position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,#031ab8,transparent 80%)}
+#sheet-over .fire canvas {display:block;width:100%;height:100%;filter:blur(1px)}
+#sheet-over.burning .fire {animation:blaze 2.2s both}
+@keyframes blaze {0%{opacity:0} 16%,70%{opacity:1} 100%{opacity:.21}}
+#sheet-over.burning svg {opacity:0;animation:none}
+#sheet-over strong {z-index:2;text-shadow:0 0 14px #1b94ff,0 3px 15px #000}
+#sheet-over button {z-index:3}
+@media(prefers-reduced-motion:reduce){
+  #sheet-over.broken .slit {animation:quietEye 1.05s both}
+  #sheet-over.burning .fire {animation:none;opacity:.32}
+}
+@keyframes quietEye {0%,100%{opacity:0} 20%,80%{opacity:1}}
