@@ -267,7 +267,7 @@
 <div class="app">
   <header>
     <div class="title">Dischat 荼毘</div>
-    <div class="status">ブラウザ / スマホ対応</div>
+    <div class="status">荼ホ謎解きラリー「群訝山荘の謎」Enter</div>
   </header>
 
   <main id="chat" aria-live="polite"></main>
@@ -311,8 +311,7 @@
   const WRONG_REPLIES = [
     "たしかサポートアイテム会社だったな",
     "CMもやってるぜ。23巻な。代表の笑顔が胡散臭いんだ、お前みたいにさ",
-    "じらすなよ、もう掴んでんだろ？　今、三重と滋賀の県境で用があってな。会うなら最低でも二日後だ",
-    "いつまで無駄な会話を続けるつもりだ。俺と喋るなら後にしてくれ。【ヒント専用チャット】の方が会話パターンが多い"
+    "じらすなよ、もう掴んでんだろ？　今、三重と滋賀の県境で用があってな。会うなら最低でも二日後だ"
   ];
 
   const CORRECT_REPLY =
@@ -326,6 +325,10 @@
   // 複数の言葉が含まれている場合は、最初に一致した台詞が出ます。
 
   const KEYWORD_REPLIES = [
+　{
+     words: ["ヒント", "教えて"],
+  　 reply: "代表は四ツ橋力也、サポートアイテム企業だよ。原作23巻に出てくる……メタ発言は嫌いか？　ごめんなァ"
+   },
  　　{
      words: ["わからない", "わかりません"],
   　 reply: "まだわかんねェのか。羽を伸ばしすぎだ、プロヒーロー"
@@ -369,6 +372,8 @@
   const sendBtn = document.getElementById("sendBtn");
 
   let isCleared = false;
+  let conversationCount = 0;
+  let hintPromptShown = false;
 
   function normalize(text){
     return text
@@ -400,6 +405,20 @@
     chat.appendChild(row);
 
     scrollToBottom();
+  }
+
+  // 5回目の会話で、ヒント専用チャットへ一度だけ誘導
+  function showHintPromptIfNeeded(){
+    if(conversationCount >= 5 && !hintPromptShown){
+      hintPromptShown = true;
+
+      setTimeout(() => {
+        addBubble(
+          "まだここで時間を潰す気か？　俺と喋るなら後にしてくれ。後で案内する【ヒント専用チャット】の方が会話パターンが多い。そっちでよろしくな。……あァ、まだ答えが分からねェってか？　なら【ヒント教えて】って言えよ。すぐに助けてやる",
+          "system"
+        );
+      }, 800);
+    }
   }
 
   function scrollToBottom(){
@@ -459,7 +478,7 @@
 
     const description = document.createElement("p");
     description.textContent =
-      "５名の荼ホ５作品を巡って、群訝山荘の謎を解き明かそう！";
+      "５名の荼ホ７作品を巡って、群訝山荘の謎を解き明かそう！";
     description.style.margin = "12px 0 0";
 
     bubble.appendChild(description);
@@ -477,6 +496,8 @@
 
     const raw = input.value;
     if(!raw.trim()) return;
+
+    conversationCount++;
 
     addBubble(raw, "user");
 
@@ -531,6 +552,7 @@
 
     if(matchedKeyword){
       addBubble(matchedKeyword.reply);
+      showHintPromptIfNeeded();
 
       sendBtn.disabled = false;
       input.disabled = false;
@@ -545,6 +567,7 @@
       ];
 
     addBubble(reply, "system", "error");
+    showHintPromptIfNeeded();
 
     sendBtn.disabled = false;
     input.disabled = false;
