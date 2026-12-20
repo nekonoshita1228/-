@@ -7,8 +7,53 @@
   <meta name="description" content="山の静けさに自分を解放する、群訝山荘のご案内">
   <title>群訝山荘 | GUNGA SANSO</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=22">
-  <script src="script.js?v=21" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261220-3">
+  <script src="script.js?v=20261220-3" defer></script>
+<style>
+#kitchen{--pine:#265448;--jam:#9c422d;width:min(620px,96vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;margin:auto;border:0;border-radius:18px;color:#3f3429;background:#fffaf0;font:600 16px/1.55 var(--sans,sans-serif);box-shadow:0 18px 65px #101c1670;text-align:center;overscroll-behavior:contain}
+#kitchen *{box-sizing:border-box}
+#kitchen::backdrop{background:#132e28b8;backdrop-filter:blur(4px)}
+#kitchen header,#kitchen footer{display:flex;align-items:center;justify-content:space-between;padding:12px 5%;gap:8px}
+#kitchen header{color:#fff8de;background:var(--pine);text-align:left;border-bottom:4px solid #dbad67}
+#kitchen small{font:bold 11px Georgia,serif;letter-spacing:.14em}
+#kitchen h2,#kitchen h3{margin:0;font-family:var(--serif,serif);font-weight:bold;line-height:1.45;font-size:clamp(18px,5vw,25px)}
+#kitchen h3{color:var(--jam);font-size:clamp(21px,6vw,29px);outline:none}
+#kitchen p{font-size:clamp(15px,3.7vw,17px);margin:7px 0 16px;text-wrap:pretty}
+#kitchen button{display:inline-flex;align-items:center;justify-content:center;padding:0;min-height:44px;color:inherit;background:none;cursor:pointer;font:inherit;touch-action:manipulation;border:0}
+#kitchen button:focus-visible{outline:3px solid #d98622;outline-offset:2px}
+#kitchen button:disabled{opacity:.38;cursor:default}
+#kitchen #k-close{font:28px sans-serif;min-width:44px;border:1px solid #fff8;border-radius:50%}
+#k-content{padding:18px 4% 20px;background:radial-gradient(ellipse at 50% 60%,#ffefcb75,transparent 70%)}
+#kitchen .steps,#kitchen .flavors,#kitchen .actions,#kitchen .spoons{display:flex;justify-content:center;gap:clamp(4px,1.4vw,10px)}
+#kitchen .steps{margin-bottom:20px}
+#kitchen .steps span{flex:1;color:#766957;border-bottom:3px solid #e8deca;padding-bottom:6px;font-size:clamp(12px,3.2vw,15px);white-space:nowrap}
+#kitchen .steps .now{color:var(--jam);border-color:#b14e39}
+#kitchen .steps .done{color:var(--pine);border-color:#528775}
+#kitchen .flavors button{flex:1;min-width:0;flex-direction:column;padding:14px 0;background:#fffcf5;border:1px solid #d2c2a7;border-radius:14px;box-shadow:0 4px #eadcc5;font-size:clamp(16px,4.3vw,21px)}
+#kitchen .flavors small{letter-spacing:.035em;font-size:clamp(9px,2.4vw,12px);color:#76533b;margin-top:5px}
+#kitchen svg{display:block;width:100%;height:auto}
+#kitchen .heroice{display:flex;align-items:center;flex-direction:column;margin:0 auto 20px;color:var(--pine);font:bold clamp(16px,4vw,21px) Georgia,serif;letter-spacing:.09em}
+#kitchen .heroice svg{width:min(175px,38vw,23vh)}
+#kitchen .heroice strong{font-size:clamp(32px,8vw,43px);letter-spacing:.13em}
+#kitchen .spoons button{flex-direction:column;width:16%;padding:4px 0}
+#kitchen .spoons button:after{content:'';width:10px;height:clamp(26px,6vh,48px);background:linear-gradient(90deg,#a66932,#f4d397,#c4833e);border-radius:0 0 9px 9px}
+#kitchen .spoons span{display:grid;place-items:center;width:100%;max-width:61px;aspect-ratio: .86;border-radius:50%;background:#fff0c9;border:3px solid #bf864e;box-shadow:inset 2px 3px 6px #a465225e;font:bold 25px Georgia,serif}
+#kitchen .tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:14px 0}
+#kitchen .tiles>*{flex:0 0 calc((100% - 30px)/7);max-width:56px;min-width:0;min-height:46px;border-radius:9px;border:1px solid #bb843d;background:#ffdfa0;box-shadow:0 3px #c68c44;color:#5a361d;font:bold clamp(20px,5vw,28px) Georgia,serif}
+#kitchen .tiles:not(.slots):has(> :nth-child(8))>*{flex-basis:clamp(44px,18%,60px)}
+#kitchen .tiles button:disabled{opacity:.22;box-shadow:none}
+#kitchen .slots{margin-bottom:22px}
+#kitchen .slots span{background:#f1eadb;border:1px dashed #a89673;box-shadow:none}
+#kitchen .slots button,#kitchen .go{background:var(--pine);color:white;border-color:var(--pine);box-shadow:0 3px #163b30}
+#kitchen .actions{margin-top:22px}
+#kitchen .actions button,#kitchen .go{border-radius:24px;padding:0 1.3em;border:1px solid var(--pine)}
+#kitchen footer{padding-block:5px;color:var(--pine);font-size:15px;border-top:1px solid #dfd5c2}
+#kitchen #k-msg{margin:14px 0 0;color:var(--jam)}
+#kitchen #k-msg:empty{display:none}
+#kitchen button:enabled:active{transform:translateY(2px)}
+@media(hover:hover){#kitchen button:enabled:hover{filter:brightness(.94);transform:translateY(-2px)}}
+@media(max-height:520px){#kitchen .heroice svg{display:none}#kitchen .flavors svg{width:74px}#kitchen .steps{margin-bottom:5px}#k-content{padding-block:8px}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -113,6 +158,15 @@
               トランプを借りる <span aria-hidden="true">→</span>
             </button>
           </section>
+          <section class="room-loan" id="dessert" aria-labelledby="dessert-title">
+            <div>
+              <h3 id="dessert-title">お食事・デザートのご案内</h3>
+              <p>お食事のあとは、山荘のキッチンでアイスクリーム作りをお楽しみください。</p>
+            </div>
+            <button class="inn-games-entry" type="button" id="k-open" aria-haspopup="dialog" aria-controls="kitchen">
+              アイスクリームを作る <span aria-hidden="true">→</span>
+            </button>
+          </section>
         </div>
       </section>
 
@@ -142,7 +196,7 @@
           <div class="check-heading">
             <div class="section-kicker">BEFORE YOUR STAY <span>04</span></div>
             <h2>群訝山荘友の会ログイン</h2>
-            <p>パスワードをご入力ください。</p>
+            <p>パスワードをご入力ください。英字は大文字・小文字のどちらでも入力できます。</p>
           </div>
           <div class="check-panel-inner">
             <div class="check-panel-top"><span>GUNKEN SANSO / GUEST DESK</span><span id="progress-label">確認済み 0 / 4</span></div>
@@ -180,11 +234,10 @@
           <p class="liberation-lead">この世界に敷かれた秩序を疑い、<br>あるべき姿を自らの手で選び取る。</p>
           <a class="liberation-link" href="#final-puzzle">最終問題へ <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="liberation-graphic" aria-hidden="true"><div class="graphic-ring ring-one"></div><div class="graphic-ring ring-two"></div><div class="graphic-cross"></div><span>PLF<br>ARCHIVE</span></div>
       </section>
       <section class="liberation-section" id="organization">
         <div class="liberation-section-label"><span>01</span> ORGANIZATION</div>
-        <div class="liberation-section-content"><h2>組織概要</h2><p>異能解放軍は、既存の社会秩序と超常の力をめぐる価値観に異議を唱える組織である。</p><p class="placeholder-copy">敵連合と異能解放軍は、ここに「超常解放戦線」結成を宣言する。すべての人類に、個性の解放を！</p></div>
+        <div class="liberation-section-content"><h2>組織概要</h2><p>異能解放軍は、既存の社会秩序と超常の力をめぐる価値観に異議を唱える組織である。</p></div>
       </section>
       <section class="liberation-section" id="records">
         <div class="liberation-section-label"><span>02</span> ACTIVITY PLAN</div>
@@ -415,5 +468,118 @@
   <span class="dabi-chat-label">CONTACT</span>
 </a>
 
+<dialog id="kitchen" lang="ja" aria-labelledby="k-title">
+  <header>
+    <div><small>GUNGA SANSO　/　DESSERT</small><h2 id="k-title">山荘のアイスクリーム</h2></div>
+    <button type="button" id="k-close" aria-label="閉じる">×</button>
+  </header>
+  <div id="k-content"></div>
+  <footer><button type="button" id="k-back">← ひとつ戻る</button><button type="button" id="k-reset">最初から</button></footer>
+</dialog>
+<script>
+(() => {
+  const get = id => document.getElementById('k-'+id);
+  const panel = document.getElementById('kitchen'), area = get('content');
+  const flavors = [
+    ['ミント','MINT','#a4d9bf','#5d987d'],
+    ['バニラ','VANILLA','#ffedbb','#dda354'],
+    ['いちご','STRAWBERRY','#ffbec2','#cf6d79']
+  ];
+  const spice = ['L','I','E','A','Y'];
+  let step=0, flavor, add, removed, pool=[], picked=[];
+  const letters=()=>[...flavors[flavor][1],add].filter(Boolean);
+  const button=(act,value,label,extra='')=>'<button type="button" data-do="'+act+'" data-v="'+value+'" '+extra+'>'+label+'</button>';
+  // ガラスの器とアイス。仕上げの段階で飾りをのせる。
+  function sundae(n,finish=false){
+    const [, ,cream,dark]=flavors[n];
+    const id='gelato'+n;
+    return `<svg viewBox="0 0 200 172" aria-hidden="true">
+    <defs><radialGradient id="${id}" cx="34%" cy="24%" r="78%"><stop stop-color="#fffdf3"/><stop offset=".5" stop-color="${cream}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+    <linearGradient id="glass${n}"><stop stop-color="#78aaa5"/><stop offset=".24" stop-color="#effdf3"/><stop offset=".58" stop-color="#b6dbcd"/><stop offset="1" stop-color="#62968f"/></linearGradient>
+    <g id="scoop${n}"><path d="M-43 5Q-43-36-6-41Q32-45 41-8Q49-4 44 4Q51 14 39 16Q35 23 23 18Q15 27 4 20Q-6 26-14 19Q-27 25-34 17Q-51 19-43 5Z" fill="url(#${id})" stroke="${dark}" stroke-width="1.6"/>
+    <path d="M-34-8Q-22-37 5-32M-25-10Q-18-22-10-23" fill="none" stroke="white" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-28 10q9-6 17-3M13 8q14-1 21-13M7 14l9-1" fill="none" stroke="${dark}" stroke-width="3" stroke-opacity=".5" stroke-linecap="round"/>
+    <path d="M-9-15l3 1M17-20l2 2M-31 1l2-1M10 0l1-2" stroke="#70432e" stroke-width="${n===1?1.5:4}"/></g></defs>
+    <ellipse cx="100" cy="155" rx="64" ry="8" fill="#714425" opacity=".12"/>
+    <path d="M92 116Q101 146 71 150Q56 158 100 158T129 150Q99 146 108 116" fill="url(#glass${n})" stroke="#487973" stroke-width="2"/>
+    <ellipse cx="100" cy="92" rx="71" ry="13" fill="#659488"/>
+    ${finish?'<g transform="rotate(26 138 60)"><rect x="129" y="6" width="19" height="82" rx="4" fill="#d89a52" stroke="#93572a" stroke-width="2"/><path d="M130 12l17 9m-17 6 17 9m-17 6 17 9m-17 6 17 9" stroke="#ffe1a0" stroke-width="6"/></g>':''}
+    <use href="#scoop${n}" x="76" y="83"/><use href="#scoop${n}" x="125" y="84"/><use href="#scoop${n}" x="99" y="59"/>
+    ${finish?'<path d="M95 25Q54 35 53 9Q83 5 95 25" fill="#5a9772"/><path d="M100 20Q99 7 115 2" stroke="#385a39" stroke-width="3" fill="none"/><circle cx="99" cy="22" r="12" fill="#ba3a36"/><circle cx="95" cy="18" r="3" fill="#ffcdc3"/>':''}
+    <path d="M29 92Q100 106 171 92Q158 133 100 133T29 92Z" fill="url(#glass${n})" stroke="#487973" stroke-width="2"/>
+    <path d="M49 102Q59 118 79 122M80 106L86 123M101 106V125M124 105L116 123M149 103L135 118" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function render(){
+    let title=['アイスをえらぶ','ひとさじ加える','ひとつ取りのぞく','まぜて仕上げる','できあがり！'][step];
+    let body='', desc='', hero='';
+    if(step===0){
+      desc='集めたレシピを見て、味をひとつ選んでね。';
+      body='<div class="flavors">'+flavors.map(([name,word],i)=>button('flavor',i,sundae(i)+'<b>'+name+'</b><small>'+word+'</small>')).join('')+'</div>';
+    }else if(step===1){
+      desc='スプーンをひとつ選んで、アイスに加えてね。';
+      hero=sundae(flavor)+'<b>'+flavors[flavor][1]+'</b>';
+      body='<div class="spoons">'+spice.map(c=>button('add',c,'<span>'+c+'</span>','aria-label="'+c+'を加える"')).join('')+'</div>';
+    }else if(step===2){
+      desc='取りのぞく文字をタップしてね。';
+      hero=sundae(flavor)+'<b>'+flavors[flavor][1]+' ＋ '+add+'</b>';
+      body='<div class="tiles">'+letters().map((c,i)=>button('remove',i,c,'aria-label="'+c+'を取りのぞく"')).join('')+'</div>';
+    }else if(step===3){
+      desc='下の文字を順番にタップ。上の文字はタップで戻せるよ。';
+      hero='<b>'+flavors[flavor][1]+' ＋ '+add+' − '+removed+'</b>';
+      body='<div class="tiles slots">'+pool.map((_,i)=>picked[i]===undefined?'<span></span>':button('undo',i,pool[picked[i]],'aria-label="'+pool[picked[i]]+'を戻す"')).join('')+'</div>'+
+        '<div class="tiles">'+pool.map((c,i)=>button('pick',i,c,picked.includes(i)?'disabled':'')).join('')+'</div>'+
+        '<div class="actions">'+button('clear',0,'並べ直す')+button('serve',0,'完成！',picked.length===pool.length?'class="go"':'class="go" disabled')+'</div>';
+    }else{
+      desc='群訝山荘友の会の第二パスワードです。';
+      hero=sundae(flavor,true)+'<strong>'+picked.map(i=>pool[i]).join('')+'</strong>';
+      body=button('desk',0,'パスワード入力欄へ →','class="go"');
+    }
+    area.innerHTML='<div class="steps">'+['味','加える','のぞく','まぜる'].map((t,i)=>'<span class="'+(step===i?'now':step>i?'done':'')+'">'+(step>i?'✓':'0'+(i+1))+' '+t+'</span>').join('')+'</div>'+
+      '<h3 tabindex="-1">'+title+'</h3><p>'+desc+'</p>'+(hero?'<div class="heroice">'+hero+'</div>':'')+body+'<p role="status" id="k-msg"></p>';
+    get('back').disabled=step===0||step===4;
+    get('reset').disabled=step===0;
+    if(panel.open)area.querySelector('h3').focus({preventScroll:true});
+  }
+  function start(){step=0;flavor=add=removed=undefined;pool=[];picked=[];render()}
+  function back(){
+    if(step===3){picked=[];pool=[];removed=undefined}
+    if(step===2)add=undefined;
+    if(step>0)step--;
+    render();
+  }
+  get('open').onclick=()=>{render();panel.showModal()};
+  get('close').onclick=()=>panel.close();
+  get('reset').onclick=start;
+  get('back').onclick=back;
+  area.onclick=e=>{
+    const b=e.target.closest('button[data-do]');
+    if(!b||b.disabled)return;
+    const v=b.dataset.v;
+    switch(b.dataset.do){
+      case 'flavor':flavor=Number(v);step=1;break;
+      case 'add':add=v;step=2;break;
+      case 'remove':
+        pool=letters();removed=pool.splice(Number(v),1)[0];picked=[];
+        for(let i=pool.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [pool[i],pool[j]]=[pool[j],pool[i]];
+        }
+        step=3;break;
+      case 'pick':if(!picked.includes(+v))picked.push(+v);break;
+      case 'undo':picked.splice(+v,1);break;
+      case 'clear':picked=[];break;
+      case 'serve':
+        if(picked.map(i=>pool[i]).join('')!=='VILLAIN'){
+          get('msg').textContent=pool.slice().sort().join('')==='AIILLNV'?'文字の順番を変えてみよう。':'材料が違うみたい。レシピを見直してね。';
+          return;
+        }
+        step=4;break;
+      case 'desk':panel.close();document.getElementById('check-panel').scrollIntoView({block:'start'});return;
+    }
+    render();
+  };
+})();
+</script>
 </body>
 </html>

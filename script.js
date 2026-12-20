@@ -8,7 +8,7 @@
 
 const PUZZLES = [
   { id: "puzzle-1", label: "第一パスワード", answer: ["circle"] },
-  { id: "puzzle-2", label: "第二パスワード", answer: ["villain"] },
+  { id: "puzzle-2", label: "第二パスワード", answer: ["Villain"] },
   { id: "puzzle-3", label: "第三パスワード", answer: ["light"] },
   { id: "puzzle-4", label: "第四パスワード", answer: ["angel"] }
 ];
@@ -62,10 +62,11 @@ function saveProgress() {
   }
 }
 
+// 入力と正解の両方で全角・半角と英字の大小をそろえる。
 function normalizeAnswer(value) {
   return String(value ?? "")
     .normalize("NFKC")
-    .toLocaleLowerCase("ja")
+    .toLowerCase()
     .replace(/[\s\u3000]+/g, "")
     .trim();
 }
