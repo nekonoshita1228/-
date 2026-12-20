@@ -1,3 +1,9 @@
+// シーツ交換成功時の会話。下の「」内を自由に変更してください。
+const SHEET_SUCCESS_TALK = [
+  "荼毘「……シーツ替えた？」",
+  "ホークス「え？　知らんけど？」"
+];
+
 /*
  * 群訝山荘 / 謎解き進行スクリプト
  *
@@ -8,12 +14,12 @@
 
 const PUZZLES = [
   { id: "puzzle-1", label: "第一パスワード", answer: ["circle"] },
-  { id: "puzzle-2", label: "第二パスワード", answer: ["Villain"] },
+  { id: "puzzle-2", label: "第二パスワード", answer: ["villain"] },
   { id: "puzzle-3", label: "第三パスワード", answer: ["light"] },
   { id: "puzzle-4", label: "第四パスワード", answer: ["angel"] }
 ];
 
-const STORAGE_KEY = "gunkenSansoProgress_v1";
+const STORAGE_KEY = "gungaSansoProgress_v1";
 const innSite = document.getElementById("inn-site");
 const liberationSite = document.getElementById("liberation-site");
 const puzzleList = document.getElementById("puzzle-list");
@@ -30,7 +36,7 @@ const minuteButton = document.getElementById("clock-minute");
 const clockOkButton = document.getElementById("clock-ok");
 const clockFeedback = document.getElementById("clock-feedback");
 const CLOCK_PUZZLE = { answerHour: 4, answerMinute: 0, answerText: "circle" };
-const FINAL_STORAGE_KEY = "gunkenSansoFinalClear_v1";
+const FINAL_STORAGE_KEY = "gungaSansoFinalClear_v1";
 let clockHour = 8;
 let clockMinute = 0;
 let lastClockTrigger = null;
@@ -62,11 +68,10 @@ function saveProgress() {
   }
 }
 
-// 入力と正解の両方で全角・半角と英字の大小をそろえる。
 function normalizeAnswer(value) {
   return String(value ?? "")
     .normalize("NFKC")
-    .toLowerCase()
+    .toLocaleLowerCase("ja")
     .replace(/[\s\u3000]+/g, "")
     .trim();
 }
@@ -224,6 +229,17 @@ function setupMobileMenu() {
 }
 
 function initialize() {
+  // 旧版で保存した進行状況を引き継ぐ
+  try {
+    for (const key of [STORAGE_KEY, FINAL_STORAGE_KEY]) {
+      const oldKey = key.replace("gungaSanso", "gunkenSanso");
+      const value = localStorage.getItem(oldKey);
+      if (value !== null) {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+        localStorage.removeItem(oldKey);
+      }
+    }
+  } catch (error) { console.warn(error); }
   readProgress();
   renderPuzzleFields();
   setupMobileMenu();
@@ -553,8 +569,8 @@ function startFinalFilm(scene) {
 }
 
 
-// 管理者用：ブラウザの開発者コンソールで resetGunkenSanso() を実行すると、進行状況を消去できます。
-window.resetGunkenSanso = function resetGunkenSanso() {
+// 管理者用：ブラウザの開発者コンソールで resetGungaSanso() を実行すると、進行状況を消去できます。
+window.resetGungaSanso = function resetGungaSanso() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn(error); }
   window.location.reload();
 };
@@ -588,7 +604,11 @@ function setupSheetGame(dialog) {
     "次に、ホークスの隠ぺい工作のためにアイテムを昨夜と同じ位置に置きましょう。",
     "ベッドメイクができたら【完成】ボタンを押してください。"
   ];
-  const solution = { window: "candle", chest: "glass", "under-bed": "feather" };
+  const original = { window: "candle", chest: "glass", "under-bed": "feather" };
+  let solution = original;
+  let target = "灰色";
+  let shift = false;
+  let count = 0;
   const openingDuration = 4800;
   const room = dialog.querySelector(".sheet-room");
   const linen = dialog.querySelector(".sheet-linen");
@@ -701,9 +721,14 @@ function setupSheetGame(dialog) {
   });
 
   next.addEventListener("click", () => {
+    if (shift) return;
     lineIndex += 1;
     line.textContent = lines[lineIndex];
     if (lineIndex !== lines.length - 1) return;
+    beginPlay();
+  });
+
+  function beginPlay() {
     next.hidden = true;
     controls.hidden = false;
     room.dataset.mode = "playing";
@@ -712,20 +737,94 @@ function setupSheetGame(dialog) {
       spot.removeAttribute("aria-hidden");
     });
     swatches[0].focus({ preventScroll: true });
+  }
+
+  const success = dialog.querySelector(".sheet-success");
+  const replay = dialog.querySelector(".sheet-replay");
+  const legend = controls.querySelector("legend");
+  const clue = legend.textContent;
+  const over = document.getElementById("sheet-over");
+  const exit = over.querySelector("button");
+  const title = over.querySelector("strong");
+  over.addEventListener("cancel", event => event.preventDefault());
+  exit.addEventListener("click", () => {
+    over.close();
+    dialog.close();
+    window.scrollTo({top: 0, behavior: "instant"});
   });
 
+  function gameOver() {
+    exit.hidden = title.hidden = true;
+    over.classList.remove("broken");
+    over.showModal();
+    window.setTimeout(() => over.classList.add("broken"), 3200);
+    window.setTimeout(() => {
+      exit.hidden = title.hidden = false;
+      exit.focus();
+    }, 4050);
+  }
+
+  function pick(pool) {
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function newRoom() {
+    target = pick(swatches.filter(s => s.dataset.color !== target)).dataset.color;
+    const pool = items.map(item => item.dataset.item);
+    const previous = Object.values(solution);
+    // 毎回少なくとも一つは前回と違う小物を使う
+    const fresh = pick(pool.filter(key => !previous.includes(key)));
+    const position = pick(spots);
+    pool.splice(pool.indexOf(fresh), 1);
+    solution = {};
+    for (const spot of spots) {
+      const key = spot === position ? fresh : pick(pool);
+      if (key !== fresh) pool.splice(pool.indexOf(key), 1);
+      solution[spot.dataset.spot] = key;
+    }
+    start(true);
+  }
+
+  replay.addEventListener("click", () => {
+    if (success.hidden) return;
+    count = 0;
+    newRoom();
+  });
   dialog.querySelector(".sheet-complete").addEventListener("click", () => {
-    const allItemsCorrect = Object.entries(solution).every(([spot, item]) => placed.get(spot) === item);
-    status.textContent = color === "灰色" && allItemsCorrect
-      ? "完成！　昨夜と同じ状態に戻せました。【light】"
-      : "昨夜の状態と違うようです。もう一度確認しましょう。";
+    if (room.dataset.mode !== "playing") return;
+    if (color !== target || !Object.entries(solution).every(([spot, item]) => placed.get(spot) === item)) {
+      status.textContent = "昨夜の状態と違うようです。もう一度確認しましょう。";
+      return;
+    }
+    room.dataset.mode = "done";
+    if (shift) {
+      count++;
+      if (count === 3) return gameOver();
+      return newRoom();
+    }
+    status.textContent = "完成！　昨夜と同じ状態に戻せました。\n【light】";
+    dialog.querySelector(".sheet-talk").textContent = SHEET_SUCCESS_TALK.join("\n");
+    success.hidden = false;
+    replay.focus({preventScroll:true});
+    status.scrollIntoView({block:"center"});
   });
 
   dialog.addEventListener("close", () => {
     if (!dialog.open) window.clearTimeout(openingTimer);
   });
 
-  return function start() {
+  return () => start(false);
+  function start(extra) {
+    shift = extra;
+    if (!shift) {
+      target = "灰色";
+      solution = original;
+      count = 0;
+    }
+    success.hidden = true;
+    legend.textContent = shift ? "覚えた色のシーツを選びましょう" : clue;
+    dialog.scrollTop = 0;
+    dialog.querySelector("h2").focus({ preventScroll: true });
     window.clearTimeout(openingTimer);
     placed.clear();
     selected = null;
@@ -745,12 +844,25 @@ function setupSheetGame(dialog) {
       spot.setAttribute("aria-hidden", "true");
       showSpotItem(spot, solution[spot.dataset.spot]);
     });
-    description.textContent = "薄暗い部屋。窓際には青い炎のアロマキャンドル、チェストの上には氷の入ったグラス、ベッドの下にはホークスの羽根があります。";
+    if (shift) {
+      changeSheet(swatches.find(s => s.dataset.color === target), false);
+      dialogue.hidden = false;
+      next.hidden = true;
+      line.textContent = (count ? "交換完了！　" : "") + (count + 1) + "日目　シーツの色と小物の位置を覚えましょう。";
+      room.dataset.mode = "preview";
+      description.textContent = target + "のシーツ。" + spots.map(s => s.dataset.label + "に" + itemName(solution[s.dataset.spot])).join("、");
+    } else description.textContent = "薄暗い部屋。窓際には青い炎のアロマキャンドル、チェストの上には氷の入ったグラス、ベッドの下にはホークスの羽根があります。";
     openingTimer = window.setTimeout(() => {
       if (!dialog.open) return;
       room.dataset.mode = "dialogue";
       renderPlacements();
       dialogue.hidden = false;
+      if (shift) {
+        changeSheet(swatches[0], false);
+        description.textContent = "";
+        line.textContent = (count + 1) + "日目　昨夜と同じ状態に戻しましょう。";
+        return beginPlay();
+      }
       line.textContent = lines[0];
       next.focus({ preventScroll: true });
     }, openingDuration);
