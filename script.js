@@ -759,17 +759,27 @@ function setupSheetGame(dialog) {
   });
 
   function gameOver() {
-    exit.hidden = title.hidden = true;
+    const eye = over.querySelector(".slit");
+    eye.hidden = exit.hidden = title.hidden = true;
     over.classList.remove("broken", "burning");
     over.showModal();
-    window.setTimeout(() => over.classList.add("broken"), 3200);
+    // 端末のアニメーション設定に関係なく、目を表示してから炎へ進む。
     window.setTimeout(() => {
-      over.classList.add("burning");
-    }, 4280);
-    window.setTimeout(() => {
-      exit.hidden = title.hidden = false;
-      exit.focus();
-    }, 6560);
+      over.classList.add("broken");
+      window.setTimeout(() => {
+        eye.hidden = false;
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          window.setTimeout(() => {
+            eye.hidden = true;
+            over.classList.add("burning");
+            window.setTimeout(() => {
+              exit.hidden = title.hidden = false;
+              exit.focus();
+            }, 2280);
+          }, 1400);
+        }));
+      }, 240);
+    }, 3200);
   }
 
   function pick(pool) {

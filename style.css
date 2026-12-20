@@ -1154,7 +1154,7 @@ body:has(.inn-game[open]) { overflow: hidden; }
   color: #302b24;
   background: transparent;
 }
-.sheet-spot[data-spot="window"] { left: 28%; bottom: 49%; }
+.sheet-spot[data-spot="window"] { left: 28%; bottom: 45%; }
 .sheet-spot[data-spot="chest"] { left: 3.5%; bottom: 42%; height: 13%; }
 .sheet-spot[data-spot="under-bed"] { left: 57%; bottom: 11%; height: 12%; }
 .sheet-spot img {
@@ -1386,19 +1386,15 @@ body:has(.final-ending[open]) { overflow: hidden; }
 .inn-card-retry-easy span { display:block; white-space:nowrap; color:#a43a24; font-size:.82rem; line-height:1.4; }
 #sheet-over .slit {
   position:absolute; left:50%; top:44%; width:min(86vw,86vh,720px);
-  transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+  transform:translate(-50%,-50%); pointer-events:none; z-index:1;
   filter:drop-shadow(0 0 6px #2d9aff) drop-shadow(0 0 20px #003bac);
 }
 #sheet-over .slit img {
   display:block; width:100%;
   clip-path:polygon(0 53%,13% 39%,20% 36%,38% 19%,49% 24%,63% 17%,82% 36%,100% 67%,90% 65%,82% 62%,64% 74%,51% 69%,38% 76%,20% 61%,13% 60%);
 }
-#sheet-over.broken .slit {animation: glimpse 1.07s .18s both}
-@keyframes glimpse {
-  0% {opacity:0; clip-path:inset(49% 40% 50%)}
-  17%,80% {opacity:1;clip-path:inset(0)}
-  100% {opacity:0;clip-path:inset(0)}
-}
+#sheet-over .slit[hidden] {display:none}
+#sheet-over .slit:not([hidden]) {display:block;opacity:1;visibility:visible}
 #sheet-over .fire {
  position:absolute; inset:0; pointer-events:none; overflow:hidden; opacity:0;
  background:linear-gradient(0deg,#007aff,transparent 30%);
@@ -1485,8 +1481,7 @@ body:has(.final-ending[open]) { overflow: hidden; }
 #sheet-over strong {z-index:2;text-shadow:0 0 14px #1b94ff,0 3px 15px #000}
 #sheet-over button {z-index:3}
 @media(prefers-reduced-motion:reduce){
-  #sheet-over.broken .slit {animation:quietEye 1.05s both}
   #sheet-over.burning .fire {animation:none;opacity:.7}
   #sheet-over.burning .fire::before {animation:none}
 }
-@keyframes quietEye {0%,100%{opacity:0} 20%,80%{opacity:1}}
+
