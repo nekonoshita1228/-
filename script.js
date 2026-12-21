@@ -153,7 +153,7 @@ function createPuzzleRow(puzzle, index) {
       feedback.textContent = "確認しました。";
       updateProgress();
       saveProgress();
-      formStatus.textContent = "確認事項を受け付けました。";
+      formStatus.textContent = "Clear";
 
       if (solvedIds.size === PUZZLES.length && PUZZLES.length > 0) {
         formStatus.textContent = "すべての確認が完了しました。";
@@ -601,7 +601,7 @@ function setupSheetGame(dialog) {
     "ホークス「よし、これでベッドを探ったことは荼毘にバレない。アレ？」",
     "ホークス「違うな。昨夜の状態に戻さないと……クソッ、呼び出しだ」",
     "ホークスは出て行ってしまい、部屋には誰もいません。",
-    "あなたは壁に潜んでいる荼ホのシーツ交換屋さんです。",
+    "あなたは壁に潜んでいる「荼ホのシーツ交換屋さん」です。",
     "まず荼毘のためにシーツを【正しい色】に交換しましょう。",
     "次に、ホークスの隠ぺい工作のためにアイテムを昨夜と同じ位置に置きましょう。",
     "ベッドメイクができたら【完成】ボタンを押してください。"
@@ -718,7 +718,7 @@ function setupSheetGame(dialog) {
       const key = item.dataset.item;
       selected = selected === key ? null : key;
       items.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.item === selected)));
-      status.textContent = selected ? `${itemName(selected)}の置き場所を選んでください。` : "";
+      status.textContent = selected ? `${itemName(selected)}の設置場所を選んでください。` : "";
     });
   });
 
@@ -812,7 +812,7 @@ function setupSheetGame(dialog) {
   dialog.querySelector(".sheet-complete").addEventListener("click", () => {
     if (room.dataset.mode !== "playing") return;
     if (color !== target || !Object.entries(solution).every(([spot, item]) => placed.get(spot) === item)) {
-      status.textContent = "昨夜の状態と違うようです。もう一度確認しましょう。";
+      status.textContent = "昨夜と違うようです。もう一度確認しましょう。";
       return;
     }
     room.dataset.mode = "done";
@@ -845,7 +845,7 @@ function setupSheetGame(dialog) {
     next.hidden = true;
     description.textContent = "昨夜と同じ状態に戻した客室。";
     controls.hidden = false;
-    status.textContent = "完成！　昨夜と同じ状態に戻せました。\n【light】";
+    status.textContent = "完成！\n【light】";
     dialog.querySelector(".sheet-talk").textContent = SHEET_SUCCESS_TALK.join("\n");
     success.hidden = false;
     dialog.scrollTop = 0;
