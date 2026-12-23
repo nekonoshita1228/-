@@ -640,27 +640,27 @@
     return `<span class="heart-dessert${mixing?' mixing':''}" role="img" aria-label="ハートのクッキーを添えた${flavors[n][0]}アイス。器の下にＩのスプーン" style="background-position:${n*50}% center"></span>`;
   }
   function render(){
-    let title=['アイスをえらぶ','ひとさじ加える','ひとつ取りのぞく','まぜて仕上げる','正解！'][step];
+    let title=['アイスをえらぶ','ひとさじ加える','ひとつ取りのぞく','まぜて仕上げる','完成！'][step];
     let body='', desc='', hero='';
     if(step===0){
-      desc='集めたレシピを見て、味をひとつ選んでね。';
+      desc='手紙を見て、味をひとつ選んでね';
       body='<div class="flavors">'+flavors.map(([name,word],i)=>button('flavor',i,sundae(i)+'<b>'+name+'</b><small>'+word+'</small>')).join('')+'</div>';
     }else if(step===1){
-      desc='スプーンをひとつ選んで、アイスに加えてね。';
+      desc='スプーンをひとつ選んで、アイスに加えてね';
       hero=sundae(flavor)+'<b>'+flavors[flavor][1]+'</b>';
       body='<div class="spoons">'+spice.map(c=>button('add',c,'<span>'+c+'</span>','aria-label="'+c+'を加える"')).join('')+'</div>';
     }else if(step===2){
-      desc='取りのぞく文字をタップしてね。';
+      desc='レシピを みて とりのぞく 文字を タップしてね';
       hero=(add==='I'?withCookie(flavor):sundae(flavor))+'<b>'+flavors[flavor][1]+' ＋ '+add+'</b>';
       body='<div class="tiles">'+letters().map((c,i)=>button('remove',i,c,'aria-label="'+c+'を取りのぞく"')).join('')+'</div>';
     }else if(step===3){
-      desc='文字を並べて、言葉をつくろう。タップで戻せるよ。';
+      desc='文字を並べて、言葉をつくろう。タップで戻せるよ';
       hero=(add==='I'?withCookie(flavor,true):'')+'<b>'+flavors[flavor][1]+' ＋ '+add+' − '+removed+'</b>';
       body='<div class="tiles slots">'+pool.map((_,i)=>picked[i]===undefined?'<span></span>':button('undo',i,pool[picked[i]],'aria-label="'+pool[picked[i]]+'を戻す"')).join('')+'</div>'+
         '<div class="tiles">'+pool.map((c,i)=>button('pick',i,c,picked.includes(i)?'disabled':'')).join('')+'</div>'+
         '<div class="actions">'+button('clear',0,'並べ直す')+button('serve',0,'完成！',picked.length===pool.length?'class="go"':'class="go" disabled')+'</div>';
     }else{
-      desc='愛してしまったから壊れて溶けてしまったね【villain】';
+      desc='愛してしまったから壊れて溶けてしまったね';
       hero='<span class="love-spoon" role="img" aria-label="割れたガラスの器と、loveと刻まれた歪んだスプーン"></span><strong>'+picked.map(i=>pool[i]).join('')+'</strong>';
       body=button('desk',0,'パスワード入力欄へ →','class="go"');
     }
