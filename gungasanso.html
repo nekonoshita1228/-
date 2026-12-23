@@ -234,6 +234,121 @@
     <footer class="site-footer">
       <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-name"><strong>群訝山荘</strong><small>GUNGA SANSO</small></span></a>
       <p>荼ホ謎解きラリー 群訝山荘の謎</p>
+      <button type="button"
+  onclick="document.getElementById('ai-notice').showModal()"
+  style="background:none;border:none;color:inherit;
+  font-family:inherit;font-size:0.8rem;opacity:0.75;
+  text-decoration:underline;text-underline-offset:4px;
+  cursor:pointer;padding:8px;">
+  AIの利用範囲について
+</button>
+
+<dialog id="ai-notice"
+  onclick="if(event.target === this) this.close()">
+
+  <div class="ai-notice-inner">
+    <h3>AIの利用範囲について</h3>
+
+    <p><strong>本企画の参加作品はすべてAI不使用です。</strong></p>
+
+    <p>以下の制作に生成AIを利用しています。</p>
+    <ul>
+      <li>会場マップ</li>
+      <li>群訝山荘公式サイト（画像・プログラミング等）</li>
+    </ul>
+
+    <hr>
+
+    <h4>サイトの文責（すべてAI不使用）</h4>
+
+    <p>
+      群訝山荘公式サイト<br>
+      荼毘入口チャット<br>
+      荼毘ヒントチャット<br>
+      <strong>ねこのした</strong>
+    </p>
+
+    <p>
+      啓悟ヒントチャット<br>
+      <strong>1801（原文）／ねこのした（加筆修正）</strong>
+    </p>
+
+    <form method="dialog" style="text-align:center;">
+      <button class="ai-close" type="submit">閉じる</button>
+    </form>
+  </div>
+</dialog>
+
+<style>
+  #ai-notice {
+    width: min(88vw, 440px);
+    max-height: 80dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #d6cbb8;
+    border-radius: 12px;
+    background: #faf6ed;
+    color: #514438;
+    box-shadow: 0 12px 40px rgba(0,0,0,.2);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  #ai-notice::backdrop {
+    background: rgba(30,25,20,.5);
+  }
+
+  #ai-notice .ai-notice-inner {
+    padding: 28px 24px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.9;
+    letter-spacing: .03em;
+  }
+
+  #ai-notice h3 {
+    text-align: center;
+    font-size: 17px;
+    margin: 0 0 22px;
+    color: #514438;
+  }
+
+  #ai-notice h4 {
+    font-size: 14px;
+    margin: 20px 0 12px;
+    color: #514438;
+  }
+
+  #ai-notice p {
+    margin: 12px 0;
+    font-size: 14px;
+    color: #514438;
+  }
+
+  #ai-notice ul {
+    padding-left: 1.4em;
+    list-style: disc;
+    margin: 8px 0;
+  }
+
+  #ai-notice hr {
+    border: none;
+    border-top: 1px solid #d6cbb8;
+    margin: 24px 0;
+  }
+
+  #ai-notice .ai-close {
+    margin-top: 16px;
+    padding: 10px 36px;
+    border: 1px solid #a7957e;
+    border-radius: 6px;
+    background: transparent;
+    color: #514438;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
       <small>サークル「さくさくからあげ」ねこのした / UNOFFICIAL FANSITE</small>
     </footer>
   </div>
