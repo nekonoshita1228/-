@@ -296,6 +296,12 @@
   }
 
   const KEYWORD_REPLIES = [
+        {
+      words: ["群訝山荘", "ブックマーク", "群が山荘", "ぐんがさんそう", "謎解き", "サイト", "ホームページ", "HP", "URL", "リンク", "アドレス", "404", "ブクマ"],
+      replies: [
+        "さっさと俺に聞け、探す時間が無駄だ。今度はブックマークするんだな"
+      ]
+    },
     {words: ["教えて","ヒント","ひんと"], replies: [HINT_GUIDE]},
 
     {
@@ -653,8 +659,26 @@
 
     const bubble = document.createElement("div");
     bubble.className = "bubble";
-    bubble.textContent = text;
+        bubble.textContent = text;
 
+    if (
+      type === "system" &&
+      text === "さっさと俺に聞け、探す時間が無駄だ。今度はブックマークするんだな"
+    ) {
+      bubble.appendChild(document.createElement("br"));
+      bubble.appendChild(document.createElement("br"));
+
+      const link = document.createElement("a");
+      link.href = "https://nekonoshita1228.github.io/-/gungasanso.html";
+      link.textContent = "群訝山荘公式サイト";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.color = "var(--accent)";
+      link.style.fontWeight = "bold";
+      link.style.textDecoration = "underline";
+
+      bubble.appendChild(link);
+    }
     wrap.appendChild(bubble);
     row.appendChild(wrap);
     chat.appendChild(row);
