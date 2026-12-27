@@ -357,7 +357,8 @@
     },
     {
       words: ["데트네랏사", "데트네랏", "迪特内拉特公司", "迪特内拉特", "迪特內拉特公司", "迪特內拉特", "Detnerat", "DETNERAT"],
-      reply: "ごめんなァ、俺は日本語しか書けねえんだ。けどゲームはちょっとできるぜ。「デトネラット」を入力してくれ"
+      prefill: "デトネラット",
+      reply: "ごめんなァ、俺は日本語しか書けねえんだ。けどチャットやゲームはちょっとできるぜ。今入力欄に入っている日本語をそのまま送信してくれ"
     }
 
   ];
@@ -396,26 +397,7 @@
 
     const bubble = document.createElement("div");
     bubble.className = `bubble ${state}`;
-    if (
-  type === "system" &&
-  text === "ごめんなァ、俺は日本語しか書けねえんだ。けどゲームはちょっとできるぜ。「デトネラット」を入力してくれ"
-) {
-  bubble.appendChild(
-    document.createTextNode("ごめんなァ、俺は日本語しか書けねえんだ。けどゲームはちょっとできるぜ。「")
-  );
-
-  const word = document.createElement("span");
-  word.setAttribute("translate", "no");
-  word.className = "notranslate";
-  word.textContent = "デトネラット";
-  bubble.appendChild(word);
-
-  bubble.appendChild(
-    document.createTextNode("」を入力してくれ")
-  );
-} else {
-  bubble.textContent = text;
-}
+    bubble.textContent = text;
     wrap.appendChild(bubble);
     row.appendChild(wrap);
     chat.appendChild(row);
@@ -568,7 +550,11 @@
 
     if(matchedKeyword){
       addBubble(matchedKeyword.reply);
-      showHintPromptIfNeeded();
+      if (matchedKeyword.prefill) {
+        input.value = matchedKeyword.prefill;
+      } else {
+        showHintPromptIfNeeded();
+      }
 
       sendBtn.disabled = false;
       input.disabled = false;
