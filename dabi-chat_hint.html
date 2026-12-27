@@ -1280,9 +1280,13 @@
   }
 
   function getReply(raw){
+    const cardInvite = KEYWORD_REPLIES.slice(0, 4).find(item =>
+        item.words.some(word => normalize(raw).includes(normalize(word)))
+    );
+    if (cardInvite) return chooseReply(cardInvite.replies);
+
     const foreign = multilingualReply(raw);
-    if(foreign) return foreign;
-    const normalizedMessage = normalize(raw);
+    if(foreign) return foreign;    const normalizedMessage = normalize(raw);
 
     const hint = hintText(normalizedMessage.replace("ひんと","ヒント"));
     if(hint) return hint;
