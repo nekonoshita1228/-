@@ -676,7 +676,7 @@
 
     if (
       type === "system" &&
-      text === "さっさと俺に聞け、探す時間が無駄だ。今度はブックマークするんだな"
+      text === "さっさと俺に聞け、探す時間が無駄だ"
     ) {
       bubble.appendChild(document.createElement("br"));
       bubble.appendChild(document.createElement("br"));
@@ -725,7 +725,493 @@
     return state.last;
   }
 
+
+  const MULTILINGUAL_WORDS = {
+  "群訝山荘": [
+    "군가산장",
+    "사이트",
+    "홈페이지",
+    "링크",
+    "북마크",
+    "website",
+    "homepage",
+    "link",
+    "bookmark",
+    "gunga mountain villa",
+    "群讶山庄",
+    "群訝山莊",
+    "网站",
+    "網站",
+    "链接",
+    "連結",
+    "官网",
+    "官網"
+  ],
+  "ヒントいらない": [
+    "힌트 필요 없어",
+    "힌트 필요 없어요",
+    "힌트 안 필요해",
+    "힌트 없이",
+    "혼자 풀게",
+    "no hint",
+    "no hints",
+    "i don't need a hint",
+    "i dont need hints",
+    "without hints",
+    "不需要提示",
+    "不用提示",
+    "不要提示",
+    "自己解谜",
+    "自己解謎"
+  ],
+  "教えて": [
+    "힌트",
+    "알려줘",
+    "알려주세요",
+    "hint",
+    "give me a hint",
+    "tell me",
+    "提示",
+    "告诉我",
+    "告訴我"
+  ],
+  "わからない": [
+    "모르겠어",
+    "모르겠어요",
+    "도와줘",
+    "도와주세요",
+    "i don't know",
+    "i dont know",
+    "help me",
+    "i don't understand",
+    "不知道",
+    "不明白",
+    "帮帮我",
+    "幫幫我",
+    "救救我"
+  ],
+  "俺のこと好き": [
+    "사랑해",
+    "사랑해요",
+    "좋아해",
+    "좋아해요",
+    "나 좋아해",
+    "호크스 좋아해",
+    "i love you",
+    "i like you",
+    "do you like me",
+    "do you love me",
+    "do you like hawks",
+    "do you love hawks",
+    "我爱你",
+    "我愛你",
+    "喜欢你",
+    "喜歡你",
+    "你喜欢我吗",
+    "你喜歡我嗎",
+    "你喜欢霍克斯吗",
+    "你喜歡霍克斯嗎"
+  ],
+  "会いたい": [
+    "보고 싶어",
+    "보고 싶어요",
+    "만나고 싶어",
+    "i miss you",
+    "want to see you",
+    "想你",
+    "想见你",
+    "想見你"
+  ],
+  "寂しい": [
+    "외로워",
+    "외롭다",
+    "lonely",
+    "寂寞",
+    "孤单",
+    "孤單"
+  ],
+  "かまって": [
+    "놀아줘",
+    "심심해",
+    "놀자",
+    "play with me",
+    "im bored",
+    "i'm bored",
+    "陪我玩",
+    "好无聊",
+    "好無聊"
+  ],
+  "かっこいい": [
+    "멋있어",
+    "멋있다",
+    "잘생겼어",
+    "잘생겼다",
+    "handsome",
+    "so cool",
+    "cool",
+    "好帅",
+    "好帥",
+    "帅气",
+    "帥氣"
+  ],
+  "かわいくない": [
+    "안 귀여워",
+    "귀엽지 않아",
+    "not cute",
+    "不可爱",
+    "不可愛"
+  ],
+  "嫌い": [
+    "싫어",
+    "싫어해",
+    "i hate you",
+    "i dislike you",
+    "讨厌你",
+    "討厭你"
+  ],
+  "デート": [
+    "데이트",
+    "같이 가자",
+    "date with me",
+    "go on a date",
+    "约会",
+    "約會"
+  ],
+  "本名": [
+    "본명",
+    "이름 불러줘",
+    "real name",
+    "call my name",
+    "真名",
+    "本名",
+    "叫我的名字"
+  ],
+  "啓悟": [
+    "케이고",
+    "타카미",
+    "keigo",
+    "takami",
+    "启悟",
+    "啓悟",
+    "啟悟",
+    "鹰见",
+    "鷹見"
+  ],
+  "燈矢": [
+    "토우야",
+    "토야",
+    "touya",
+    "toya",
+    "灯矢",
+    "燈矢"
+  ],
+  "エンデヴァー": [
+    "엔데버",
+    "엔데바",
+    "endeavor",
+    "endeavour",
+    "安德瓦",
+    "奋进人",
+    "奮進人"
+  ],
+  "トゥワイス": [
+    "트와이스",
+    "twice",
+    "图怀斯",
+    "圖懷斯"
+  ],
+  "スパイ": [
+    "스파이",
+    "배신",
+    "spy",
+    "traitor",
+    "间谍",
+    "間諜",
+    "背叛"
+  ],
+  "信用": [
+    "믿어줘",
+    "신뢰",
+    "trust me",
+    "相信我",
+    "信任"
+  ],
+  "今どこ": [
+    "어디 있어",
+    "어디야",
+    "호크스 어디 있어",
+    "where are you",
+    "where is hawks",
+    "你在哪",
+    "霍克斯在哪"
+  ],
+  "何してる": [
+    "뭐 해",
+    "뭐 하고 있어",
+    "what are you doing",
+    "在干嘛",
+    "在做什么",
+    "在做什麼"
+  ],
+  "寝てる": [
+    "자고 있어",
+    "깨어 있어",
+    "are you asleep",
+    "are you awake",
+    "睡了吗",
+    "睡了嗎"
+  ],
+  "眠い": [
+    "졸려",
+    "잘 자",
+    "잘 자요",
+    "good night",
+    "sleepy",
+    "晚安",
+    "好困"
+  ],
+  "疲れた": [
+    "피곤해",
+    "힘들어",
+    "tired",
+    "exhausted",
+    "好累",
+    "累了"
+  ],
+  "寒い": [
+    "추워",
+    "따뜻하게 해줘",
+    "i'm cold",
+    "im cold",
+    "warm me up",
+    "好冷",
+    "冷死了"
+  ],
+  "痛くな": [
+    "아파",
+    "화상",
+    "흉터",
+    "does it hurt",
+    "burn scars",
+    "疼吗",
+    "疼嗎",
+    "伤疤",
+    "傷疤",
+    "烧伤",
+    "燒傷"
+  ],
+  "お腹すいた": [
+    "배고파",
+    "밥 먹었어",
+    "hungry",
+    "what did you eat",
+    "饿了",
+    "餓了",
+    "吃饭了吗",
+    "吃飯了嗎"
+  ],
+  "焼き鳥": [
+    "닭고기",
+    "치킨",
+    "닭꼬치",
+    "fried chicken",
+    "yakitori",
+    "炸鸡",
+    "炸雞",
+    "烤鸡",
+    "烤雞"
+  ],
+  "蕎麦": [
+    "메밀국수",
+    "소바",
+    "soba",
+    "荞麦面",
+    "蕎麥麵"
+  ],
+  "コーヒー": [
+    "커피",
+    "coffee",
+    "咖啡"
+  ],
+  "アイス": [
+    "아이스크림",
+    "디저트",
+    "바닐라",
+    "ice cream",
+    "dessert",
+    "vanilla",
+    "冰淇淋",
+    "冰激凌",
+    "甜点",
+    "甜點",
+    "香草"
+  ],
+  "シーツ": [
+    "침대 시트",
+    "시트 갈기",
+    "침대 정리",
+    "bed sheets",
+    "bed making",
+    "change sheets",
+    "床单",
+    "床單",
+    "换床单",
+    "換床單"
+  ],
+  "トランプ": [
+    "트럼프",
+    "카드 게임",
+    "카드",
+    "playing cards",
+    "card game",
+    "memory game",
+    "trump",
+    "扑克牌",
+    "撲克牌",
+    "翻牌游戏",
+    "翻牌遊戲"
+  ],
+  "最終問題": [
+    "최종 문제",
+    "마지막 문제",
+    "final puzzle",
+    "last puzzle",
+    "最终谜题",
+    "最終謎題",
+    "最后一题",
+    "最後一題"
+  ],
+  "勝った": [
+    "이겼어",
+    "클리어했어",
+    "풀었어",
+    "i won",
+    "i did it",
+    "i solved it",
+    "赢了",
+    "贏了",
+    "通关了",
+    "通關了",
+    "解开了",
+    "解開了"
+  ],
+  "負けた": [
+    "졌어",
+    "어려워",
+    "i lost",
+    "too hard",
+    "difficult",
+    "输了",
+    "輸了",
+    "好难",
+    "好難"
+  ],
+  "ごめん": [
+    "미안해",
+    "죄송해요",
+    "sorry",
+    "对不起",
+    "對不起",
+    "抱歉"
+  ],
+  "またね": [
+    "안녕히 가세요",
+    "또 봐",
+    "잘 가",
+    "goodbye",
+    "bye",
+    "see you",
+    "再见",
+    "再見",
+    "拜拜"
+  ],
+  "かわいい": [
+    "귀여워",
+    "귀엽다",
+    "cute",
+    "adorable",
+    "可爱",
+    "可愛"
+  ],
+  "ホークス": [
+    "호크스",
+    "다비호크",
+    "다비호크스",
+    "hawks",
+    "dabihawks",
+    "霍克斯",
+    "荼霍"
+  ],
+  "荼毘": [
+    "다비",
+    "다비야",
+    "dabi",
+    "荼毗"
+  ],
+  "羽": [
+    "날개",
+    "깃털",
+    "wings",
+    "feathers",
+    "翅膀",
+    "羽毛"
+  ],
+  "ありがとう": [
+    "고마워",
+    "고마워요",
+    "감사합니다",
+    "thank you",
+    "thanks",
+    "谢谢",
+    "謝謝"
+  ],
+  "こんにちは": [
+    "안녕",
+    "안녕하세요",
+    "좋은 아침",
+    "hello",
+    "hi",
+    "good morning",
+    "good evening",
+    "你好",
+    "早安",
+    "早上好",
+    "晚上好"
+  ],
+  "メリクリ": [
+    "메리 크리스마스",
+    "merry christmas",
+    "圣诞快乐",
+    "聖誕快樂"
+  ],
+  "あけましておめでとう": [
+    "새해 복 많이 받아",
+    "happy new year",
+    "新年快乐",
+    "新年快樂"
+  ]
+};
+
+  const MULTILINGUAL_RULES = Object.entries(MULTILINGUAL_WORDS).flatMap(([key, words]) => {
+    const item = KEYWORD_REPLIES.find(rule => rule.words.includes(key));
+    if (!item) throw new Error("Missing keyword: " + key);
+    return words.map(word => ({word: normalize(word), item}));
+  }).sort((a,b) => b.word.length - a.word.length);
+  function multilingualReply(raw){
+    const text = normalize(raw).replace(/[?!！？。,.、~～…]/g, "");
+    const hint = text.match(/^(?:힌트|hint|提示)([1-5])[-ー−]?[1-6]$/);
+    if(hint) return hintText(text.replace(/^(?:힌트|hint|提示)/, "ヒント"));
+    const rule = MULTILINGUAL_RULES.find(({word}) => {
+      const clean = word.replace(/[?!！？。,.、~～…]/g, "");
+      if (/^[a-z]{1,3}$/.test(clean)) return text === clean;
+      return text.includes(clean);
+    });
+    return rule ? chooseReply(rule.item.replies) : "";
+  }
+
   function getReply(raw){
+    const foreign = multilingualReply(raw);
+    if(foreign) return foreign;
     const normalizedMessage = normalize(raw);
 
     const hint = hintText(normalizedMessage.replace("ひんと","ヒント"));
