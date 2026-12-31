@@ -146,6 +146,7 @@ function createPuzzleRow(puzzle, index) {
 
     if (accepted.includes(entered)) {
       solvedIds.add(puzzle.id);
+      gungaEvent("puzzle_" + (index + 1) + "_clear");
       row.classList.add("is-solved");
       input.disabled = true;
       button.disabled = true;
@@ -197,6 +198,7 @@ function showLiberationSite(withTransition = true) {
   const reveal = () => {
     innSite.hidden = true;
     liberationSite.hidden = false;
+    gungaEvent("final_open");
     document.body.classList.add("is-liberation");
     document.title = "異能解放軍 | INTERNAL NETWORK";
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -230,7 +232,41 @@ function setupMobileMenu() {
   });
 }
 
+// GA4: 固定のイベント名とゲーム内の数値のみ。入力内容は送らない。
+// タグが無効でもゲームを続行する。集計は gunga_ で検索。
+function gungaEvent(name, params = {}) {
+  try {
+    if (typeof window.gtag === "function") window.gtag("event", "gunga_" + name, params);
+  } catch (_) { /* 計測失敗時も進行を止めない */ }
+}
+
+// HTML側のアイスは完成後の再描画と新規成功を区別する。
+function setupKitchenStats() {
+  const panel = document.getElementById("kitchen");
+  const area = document.getElementById("k-content");
+  if (!panel || !area) return;
+  const complete = () => !!area.querySelector('[data-do="desk"], .love-spoon');
+  let done = complete();
+  document.getElementById("k-open")?.addEventListener("click", () => {
+    if (!panel.open) return;
+    gungaEvent("ice_open");
+    if (!complete()) gungaEvent("ice_start");
+  });
+  document.getElementById("k-reset")?.addEventListener("click", () => {
+    if (!panel.open || complete()) return;
+    done = false;
+    gungaEvent("ice_start");
+  });
+  area.addEventListener("click", event => {
+    if (panel.open && !done && event.target.closest('[data-do="serve"]') && complete()) {
+      done = true;
+      gungaEvent("ice_clear");
+    }
+  });
+}
+
 function initialize() {
+  setupKitchenStats();
   // 旧版で保存した進行状況を引き継ぐ
   try {
     for (const key of [STORAGE_KEY, FINAL_STORAGE_KEY]) {
@@ -263,7 +299,10 @@ function renderClock() {
   minuteButton.setAttribute("aria-label", `分を進める。現在 ${clockMinute} 分`);
 }
 
+let clockReported = false;
 function openClock() {
+  clockReported = false;
+  gungaEvent("clock_start");
   if (!clockModal) return;
   lastClockTrigger = document.activeElement;
   clockHour = 8;
@@ -304,6 +343,8 @@ function setupClockPuzzle() {
     const isConfigured = Number.isInteger(CLOCK_PUZZLE.answerHour) && Number.isInteger(CLOCK_PUZZLE.answerMinute);
     const isCorrect = isConfigured && clockHour === CLOCK_PUZZLE.answerHour && clockMinute === CLOCK_PUZZLE.answerMinute;
     if (isCorrect) {
+      if (!clockReported) gungaEvent("clock_clear");
+      clockReported = true;
       clockFeedback.textContent = CLOCK_PUZZLE.answerText || "確認しました。";
       clockFeedback.classList.add("is-success");
     } else {
@@ -453,6 +494,7 @@ function setupFinalPuzzle() {
     feedback.textContent = "";
   });
 
+  let finalReported = false;
   // 認証
   checkButton.addEventListener("click", () => {
     const answer = slots.map((slot) => {
@@ -472,6 +514,8 @@ function setupFinalPuzzle() {
         console.warn("FINALのクリア状態を保存できませんでした。", error);
       }
 
+      if (!finalReported) gungaEvent("final_clear");
+      finalReported = true;
       feedback.textContent = "";
       showFinalSequence();
     } else {
@@ -488,6 +532,7 @@ function setupFinalPuzzle() {
     console.warn("FINALのクリア状態を読み込めませんでした。", error);
   }
 
+  finalReported = alreadyCleared;
   if (alreadyCleared) {
     showFinalFilm();
   }
@@ -589,6 +634,7 @@ function setupInnGames() {
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.addEventListener("click", () => {
       dialog.showModal();
+      gungaEvent(dialog === sheetGame ? "sheet_open" : "card_open");
       if (dialog === sheetGame) startSheetGame();
       else resumeCardGame();
     });
@@ -763,6 +809,7 @@ function setupSheetGame(dialog) {
     eye.hidden = exit.hidden = title.hidden = true;
     over.classList.remove("broken", "burning");
     over.showModal();
+    gungaEvent("sheet_burn");
     // 端末のアニメーション設定に関係なく、目を表示してから炎へ進む。
     window.setTimeout(() => {
       over.classList.add("broken");
@@ -806,6 +853,7 @@ function setupSheetGame(dialog) {
   replay.addEventListener("click", () => {
     if (success.hidden) return;
     count = 0;
+    gungaEvent("sheet_job_start");
     newRoom();
   });
   dialog.querySelector(".sheet-complete").addEventListener("click", () => {
@@ -817,9 +865,11 @@ function setupSheetGame(dialog) {
     room.dataset.mode = "done";
     if (shift) {
       count++;
+      gungaEvent("sheet_job_round_" + count);
       if (count === 3) return gameOver();
       return newRoom();
     }
+    gungaEvent("sheet_clear");
     unlocked = true;
     try { localStorage.setItem(SHEET_CLEAR_KEY, "1"); } catch {}
     showClearedRoom();
@@ -856,7 +906,11 @@ function setupSheetGame(dialog) {
     if (!dialog.open) window.clearTimeout(openingTimer);
   });
 
-  return () => unlocked ? showClearedRoom() : start(false);
+  return () => {
+    if (unlocked) return showClearedRoom();
+    gungaEvent("sheet_start");
+    return start(false);
+  };
   function start(extra) {
     shift = extra;
     heading.textContent = shift ? "シーツ交換屋さん" : normalTitle;
@@ -1042,6 +1096,10 @@ function setupCardGame(dialog) {
   function finishDuel() {
     phase = "result";
     const lost = points.you < points.dabi;
+    const mode = memoryLimit === 1 ? "easy" : "normal";
+    const outcome = lost ? "dabi_win" : points.you === points.dabi ? "draw" : "player_win";
+    gungaEvent("duel_" + mode + "_" + outcome, {player_pairs: points.you, dabi_pairs: points.dabi});
+    if (!lost) gungaEvent("duel_clear", {difficulty: mode});
     help.hidden = lost;
     retry.hidden = !lost;
     retryEasy.hidden = !lost;
@@ -1179,12 +1237,17 @@ function setupCardGame(dialog) {
       return;
     }
     phase = "intro";
+    gungaEvent("card_clear");
     startDuel.hidden = false;
     openScene("あァお前、覚えてるんだな。じゃあ、もう一度やろうぜ、神経衰弱");
   });
   function beginDuel(easy = false) {
     memoryLimit = easy ? 1 : 3;
+    const retrying = phase === "result";
     deal("duel");
+    const mode = easy ? "easy" : "normal";
+    gungaEvent("duel_" + mode + "_start");
+    if (retrying) gungaEvent("duel_" + mode + "_retry");
     if (easy) instruction.textContent = `イージーモード。${instruction.textContent}`;
     cards[0].focus();
   }
@@ -1194,6 +1257,7 @@ function setupCardGame(dialog) {
   retryEasy.addEventListener("click", () => beginDuel(true));
   reset.addEventListener("click", () => {
     deal("arrange");
+    gungaEvent("card_start");
     cards[0].focus();
   });
   dialog.addEventListener("close", () => {
@@ -1202,7 +1266,13 @@ function setupCardGame(dialog) {
     timer = null;
   });
   deal("arrange");
-  return resume;
+  // 初期配札はページ読込時。実際に開くまで開始として数えない。
+  let opened = false;
+  return () => {
+    if (!opened) gungaEvent("card_start");
+    opened = true;
+    resume();
+  };
 }
 
 initialize();
