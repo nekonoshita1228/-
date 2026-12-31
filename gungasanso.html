@@ -217,17 +217,77 @@
             <p>※会員は、このページの下部で<b>４つのパスワードを入力</b>してください。</p>
           </div>
         </div>
-        <ul class="concept-strip" aria-label="作家紹介と謎解き順" role="list">
-          <li><span class="concept-number">01</span> <strong class="concept-author">みながさん</strong> 小説『アンチテーゼ』level★</li>
-          <li><span class="concept-number">02-1</span> <strong class="concept-author">1801さん</strong> 小説『ブリード・イントゥー・ザ・ブルー』level★★</li>
-          <li><span class="concept-number">02-3</span> <strong class="concept-author">ねこのした</strong> ミニゲーム『ホークスと鞄を探そう』level★</li>
-          <li><span class="concept-number">02-2</span> <strong class="concept-author">ねこのした</strong> 小説『擬態するヒーローたち』level★★</li>
-          <li><span class="concept-number">03</span> <strong class="concept-author">はれさん</strong> 小説『Almost There』level★★★</li>
-          <li><span class="concept-number">04</span> <strong class="concept-author">まつり花さん</strong> 小説『都合のいい夢』level★★★★</li>
-          <li><span class="concept-number">final</span> <strong class="concept-author">ねこのした</strong> 『荼ホ謎解きラリー 群訝山荘の謎』＋小説『フランケンシュタインの恋人』level★★★★★</li>
-        </ul>
-        <p class="concept-note">※問題番号順／どの謎から解いてもかまいません（最終問題をのぞく）</p>
-      </section>
+       <style>
+  .concept-strip a[href] {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .concept-strip a[href]:hover {
+    opacity: 0.65;
+  }
+
+  .concept-strip a:not([href]) {
+    color: inherit;
+    text-decoration: none;
+    cursor: default;
+  }
+</style>
+
+<ul class="concept-strip" aria-label="作家紹介と謎解き順" role="list">
+
+  <li>
+    <span class="concept-number">01</span>
+    <strong class="concept-author">みながさん</strong>
+    小説<a>『アンチテーゼ』</a>level★
+  </li>
+<li>
+  <span class="concept-number">02-1</span>
+  <strong class="concept-author">1801さん</strong>
+  小説<a>『ブリード・イントゥー・ザ・ブルー』</a>level★★
+  <div style="margin-top:6px; font-size:0.9em;">
+    └ <a href="https://nekonoshita1228.github.io/-/hawks-chat_2-1.html" target="_blank" rel="noopener noreferrer">啓悟と話す</a>
+  </div>
+</li>
+  <li>
+    <span class="concept-number">02-3</span>
+    <strong class="concept-author">ねこのした</strong>
+    ミニゲーム<a href="https://nekonoshita1228.github.io/-/hawks-game.html" target="_blank" rel="noopener noreferrer">『ホークスと鞄を探そう』</a>level★
+  </li>
+
+  <li>
+    <span class="concept-number">02-2</span>
+    <strong class="concept-author">ねこのした</strong>
+    小説<a href="https://www.pixiv.net/novel/show.php?id=28986950" target="_blank" rel="noopener noreferrer">『擬態するヒーローたち』</a>level★★
+  </li>
+
+  <li>
+    <span class="concept-number">03</span>
+    <strong class="concept-author">はれさん</strong>
+    小説<a>『Almost There』</a>level★★★
+  </li>
+
+  <li>
+    <span class="concept-number">04</span>
+    <strong class="concept-author">まつり花さん</strong>
+    小説<a>『都合のいい夢』</a>level★★★★
+  </li>
+
+  <li>
+    <span class="concept-number">final</span>
+    <strong class="concept-author">ねこのした</strong>
+    <a href="URLをここに" target="_blank" rel="noopener noreferrer">『荼ホ謎解きラリー 群訝山荘の謎』</a>＋小説<a href="https://sites.google.com/view/nekonoshita202612" target="_blank" rel="noopener noreferrer">『フランケンシュタインの恋人』</a>level★★★★★
+  </li>
+
+</ul>
+
+<p class="concept-note">
+  ※問題番号順／どの謎から解いてもかまいません（最終問題をのぞく）<br>
+  ※下線のある作品名をタップすると、各作家様の個人ページへ移動します。
+</p>      </section>
 
       <!-- 答え入力欄。問題数と正解は script.js の PUZZLES を編集します。 -->
       <section class="check-section" id="check-panel">
