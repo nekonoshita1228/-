@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>茶毘を許すな｜群訝山荘</title>
+<title>茶毘を捕まえろ｜群訝山荘</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#29392f;background:#eae7da;font:15px system-ui,sans-serif;--red:#b73727}
@@ -25,9 +25,9 @@ footer{border-top:1px dashed #bbb8a6;padding-top:16px;font-size:14px}
 p{font-size:14px;line-height:1.8}
 </style>
 <main>
-<header>群訝山荘　／　校正室 <small id="label"></small></header>
-<h1><em>茶</em>毘を許すな</h1>
-<section><b id="stage"></b><strong id="left" aria-live="polite"></strong><button id="size">文字を大きく</button></section>
+<header>群訝山荘　／　警備室 <small id="label"></small></header>
+<h1><em>茶</em>毘を捕まえろ</h1>
+<section><b id="stage"></b><strong id="left" aria-live="polite"></strong><button id="size">文字を大きくする</button></section>
 <p id="guide"></p>
 <article id="paper"></article>
 <footer><span role="status" id="msg"></span><button id="next" hidden></button></footer>
@@ -42,7 +42,7 @@ function trackChabi(eventName){
   try { gtag('event',eventName,{send_to:'G-Z0H5621HD4'}); } catch (_) {}
 }
 // 編集箇所。正しい本文と「正、誤」の組を指定。各問の pairs で個別指定も可能。
-const pairs=[['荼毘','茶毘'],['警官','警宮'],['ヴィラン','ヴィヨン'],['剛翼','強欲'],['ゴーグル','ゴーフル'],['ナンバーツー','ナンバーシー'],['ヒーロー','匕ーロー'],['熱い','熊い']]
+const pairs=[['荼毘','茶毘'],['警官','警宮'],['ヴィラン','ヴィヨン'],['剛翼','強欲'],['ゴーグル','ゴーフル'],['ナンバーツー','ナンバーシー'],['ヒーロー','匕ーロー'],['熱い','熊い'],['楽しい','苦しい'],['けらけら','けせらせら'],['野次馬','野次羊'],['臆病者','億病者'],['ビル','ヒル'],['フェンス','フランス'],['俺','庵'],['ツギハギ','ツギハ半'],['アイツ','マイツ'],['風','虱'],['下降気流','ｲﾝｹﾞﾆｳﾑ'],['襟','エリちゃん'],['ハッ、ハッ','はっ、はっ、はま寿司'],['召した','招した'],['救護','啓悟'],['黒い','里い'],['紅い','赤井'],['埋めた','理めた'],['救護','キス'],['休憩','休想']]
 const pages=[
   {
     "count": 2,
@@ -65,7 +65,7 @@ let big=false
 $('size').onclick=()=>{
  big=!big
  paper.style.fontSize=big?'26px':''
- $('size').textContent=big?'文字を戻す':'文字を大きく'
+ $('size').textContent=big?'文字を戻す':'文字を大きくする'
 }
 function draw(page){
  const candidates=[]
@@ -91,12 +91,12 @@ function show(n){
  next.hidden=true
  $('msg').textContent=''
  if(n===pages.length){
-  $('stage').textContent='全問クリア　／　校了'
+  $('stage').textContent='「偽者」を全員捕まえた！　／　任務完了'
   $('left').textContent=''
-  $('guide').textContent='全文をゆっくりお楽しみください。'
+  $('guide').textContent='全文'
   paper.textContent=pages.map(p=>p.text).join('\n\n')
   next.hidden=false
-  next.textContent='もう一度遊ぶ'
+  next.textContent='もう一度捕まえる'
   next.onclick=()=>show(0)
   return
  }
@@ -104,12 +104,12 @@ function show(n){
  const page=pages[n],errors=draw(page)
  let remaining=errors.length
  $('stage').textContent='第 '+(n+1)+' 問 ／ 全 '+pages.length+' 問'
- $('guide').textContent='誤字をタップして直そう。時間制限はありません。'
+ $('guide').textContent='隠れている「偽者」をタップして捕まえよう！　時間制限はありません。'
  function update(){
   $('left').textContent='残り '+remaining+' か所'
   if(remaining)return
   if(n===pages.length-1 && errors.length)trackChabi("gunga_chabi_clear")
-  $('msg').textContent=errors.length?'校正完了！':'このページに出題候補はありません。'
+  $('msg').textContent=errors.length?'任務完了！':'このページに「偽者」はいなくなりました。'
   next.hidden=false
   next.textContent=n===pages.length-1?'全文を読む →':'続きを読む →'
   next.onclick=()=>show(n+1)
@@ -120,7 +120,7 @@ function show(n){
   b.textContent=str
   b.onclick=()=>{
    if(!remaining)return
-   if(!error){$('msg').textContent='そこは合っています。';return}
+   if(!error){$('msg').textContent='荼毘「それは本物だろ」';return}
    if(error.done)return
    error.done=true
    error.buttons.forEach((el,i)=>{
@@ -128,7 +128,7 @@ function show(n){
     el.className='fixed'
     el.disabled=true
    })
-   $('msg').textContent=error.bad+' → '+error.good+'　訂正！'
+   $('msg').textContent=error.bad+' → '+error.good+'　捕まえた！'
    remaining--
    update()
   }
