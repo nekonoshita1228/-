@@ -1410,7 +1410,10 @@ initialize();
     dialog.innerHTML = `<div>
       <h2 id="guest-alert-title">不審人物に関するお知らせ</h2>
       <p>現在、館内にて不審人物の目撃情報が相次いでおります。<br>お客様と大変よく似た姿をしているため、間違えて部屋に招き入れないようご注意ください。</p>
-      <a href="./chabi-game.html" target="_blank" rel="noopener">茶毘を捕まえろ</a>
+      <a href="./chabi-game.html" target="_blank" rel="noopener">茶毘を捕まえろ ↗</a>
+<div style="font-size:12px;color:#777;margin-top:8px;text-align:center;">
+  ※別タブで開きます
+</div>
       <button type="button" autofocus>閉じる</button>
     </div>`;
     const style = document.createElement('style');
