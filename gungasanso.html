@@ -217,13 +217,26 @@
             <p>※会員は、このページの下部で<b>４つのパスワードを入力</b>してください。</p>
           </div>
         </div>
-       <style>
+ <style>
+  .concept-strip li {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    line-height: 1.9;
+  }
+
+  .concept-strip li + li {
+    border-top: 1px solid rgba(100, 100, 80, 0.15);
+  }
+
   .concept-strip a[href] {
     color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
+    display: inline-block;
+    padding: 7px 2px;
     cursor: pointer;
+    transition: opacity 0.2s;
   }
 
   .concept-strip a[href]:hover {
