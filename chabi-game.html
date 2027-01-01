@@ -123,12 +123,16 @@ function show(n){
    if(!error){$('msg').textContent='荼毘「それは本物だろ」';return}
    if(error.done)return
    error.done=true
-   error.buttons.forEach((el,i)=>{
-    el.textContent=error.good[i]
+error.buttons.forEach((el,i)=>{
+  if(i===0){
+    el.textContent=error.good
     el.className='fixed'
     el.disabled=true
-   })
-   $('msg').textContent=error.bad+' → '+error.good+'　捕まえた！'
+  }else{
+    el.remove()
+  }
+})
+  $('msg').textContent=error.bad+' → '+error.good+'　捕まえた！'
    remaining--
    update()
   }
