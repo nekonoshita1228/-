@@ -23,6 +23,17 @@ footer{border-top:1px dashed #bbb8a6;padding-top:16px;font-size:14px}
 #next{background:#314f43;color:white;border-radius:4px;padding:12px 20px}
 #size{padding:6px;text-decoration:underline}
 p{font-size:14px;line-height:1.8}
+#label{border:2px solid;border-radius:3px;padding:4px 9px;transform:rotate(-7deg);font:bold 14px serif;letter-spacing:.18em}
+#flower[hidden]{display:none}
+#flower{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#fffaf185;width:100%;height:100%;animation:fade 2.45s forwards}
+#flower svg{width:min(88vw,410px,80vh);transform:rotate(-10deg);filter:drop-shadow(0 0 3px #fffaf1)}
+#flower path{fill:none;stroke:#c33429;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1;animation:draw .85s ease-out both}
+#flower path+path{stroke-width:3;animation-duration:.45s;animation-delay:.55s}
+#flower text{font:bold 39px "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:2px;fill:#bd3026;transform-origin:center;animation:stamp .35s .75s both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stamp{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#flower,#flower path,#flower text{animation:none}}
 </style>
 <main>
 <header>群訝山荘　／　警備室 <small id="label"></small></header>
@@ -42,6 +53,11 @@ p{font-size:14px;line-height:1.8}
   </p>
 </div>
 </main>
+<button type="button" id="flower" hidden aria-label="任務完了の花丸を閉じる" onclick="hideFlower()">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<path pathLength="1" d="M150 33 C165 3 195 10 198 43 C224 20 250 42 239 70 C272 57 292 92 267 113 C303 111 309 149 277 160 C308 176 292 210 260 204 C279 234 246 259 221 238 C224 273 188 288 171 257 C158 292 121 289 115 255 C91 282 61 261 71 231 C37 249 15 217 39 193 C5 198 -4 159 27 148 C-2 128 13 96 46 104 C24 77 54 49 79 69 C70 34 103 17 124 44 C125 21 143 17 155 36"/>
+<path pathLength="1" d="M147 55 C203 46 252 93 248 151 C250 205 203 247 146 243 C89 247 46 201 51 145 C49 93 94 50 157 56"/>
+<text x="150" y="164" text-anchor="middle">任務完了</text></svg></button>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z0H5621HD4"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -70,12 +86,19 @@ const pages=[
 // ここからゲーム本体
 const $=id=>document.getElementById(id)
 const paper=$('paper'),next=$('next')
-$('label').textContent='校正用'
+$('label').textContent='捜索中'
 let big=false
 $('size').onclick=()=>{
  big=!big
  paper.style.fontSize=big?'26px':''
  $('size').textContent=big?'文字を戻す':'文字を大きくする'
+}
+let timer, guaranteed
+function hideFlower(){ clearTimeout(timer); $('flower').hidden=true }
+function showFlower(){
+ hideFlower()
+ $('flower').hidden=false
+ timer=setTimeout(hideFlower,2450)
 }
 function draw(page){
  const candidates=[]
@@ -89,6 +112,10 @@ function draw(page){
   ;[candidates[k],candidates[j]]=[candidates[j],candidates[k]]
  }
  const chosen=[]
+ if(page===guaranteed){
+  const first=candidates.find(c=>c.good==='荼毘'&&c.bad==='茶毘')
+  if(first)chosen.push(first)
+ }
  for(const c of candidates){
   if(chosen.length>=page.count)break
   if(!chosen.some(x=>c.i<x.end&&c.end>x.i))chosen.push(c)
@@ -96,6 +123,12 @@ function draw(page){
  return chosen.sort((a,b)=>a.i-b.i)
 }
 function show(n){
+ hideFlower()
+ if(n===0){
+  const pool=pages.filter(p=>p.text.includes('荼毘'))
+  guaranteed=pool[Math.floor(Math.random()*pool.length)]
+ }
+ $('label').textContent=n===pages.length?'任務完了':'捜索中'
  window.scrollTo(0,0)
  paper.replaceChildren()
  next.hidden=true
@@ -118,6 +151,7 @@ function show(n){
  function update(){
   $('left').textContent='残り '+remaining+' か所'
   if(remaining)return
+  if(errors.length)showFlower()
   if(n===pages.length-1 && errors.length)trackChabi("gunga_chabi_clear")
   $('msg').textContent=errors.length?'任務完了！':'このページに「偽者」はいなくなりました。'
   next.hidden=false
@@ -133,16 +167,13 @@ function show(n){
    if(!error){$('msg').textContent='荼毘「それは本物だろ」';return}
    if(error.done)return
    error.done=true
-error.buttons.forEach((el,i)=>{
-  if(i===0){
+   error.buttons.forEach((el,i)=>{
+    if(i){el.remove();return}
     el.textContent=error.good
     el.className='fixed'
     el.disabled=true
-  }else{
-    el.remove()
-  }
-})
-  $('msg').textContent=error.bad+' → '+error.good+'　捕まえた！'
+   })
+   $('msg').textContent=error.bad+' → '+error.good+'　捕まえた！'
    remaining--
    update()
   }
@@ -159,7 +190,7 @@ error.buttons.forEach((el,i)=>{
  for(const ch of page.text.slice(pos))add(ch)
  update()
 }
-  function returnToGunga(){
+function returnToGunga(){
   window.close();
   setTimeout(()=>{
     document.getElementById('return-note').textContent =
