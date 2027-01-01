@@ -31,6 +31,16 @@ p{font-size:14px;line-height:1.8}
 <p id="guide"></p>
 <article id="paper"></article>
 <footer><span role="status" id="msg"></span><button id="next" hidden></button></footer>
+<div style="text-align:center;margin-top:32px;">
+  <button type="button" onclick="returnToGunga()"
+    style="border:1px solid #314f43;padding:12px 24px;
+    border-radius:4px;color:#314f43;font-size:15px;">
+    群訝山荘に戻る
+  </button>
+  <p id="return-note" style="font-size:12px;color:#777;">
+    （このタブを閉じて、群訝山荘公式サイトへ戻ります）
+  </p>
+</div>
 </main>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z0H5621HD4"></script>
 <script>
@@ -148,6 +158,13 @@ error.buttons.forEach((el,i)=>{
  }
  for(const ch of page.text.slice(pos))add(ch)
  update()
+}
+  function returnToGunga(){
+  window.close();
+  setTimeout(()=>{
+    document.getElementById('return-note').textContent =
+      'この警備室を出て、群訝山荘にお戻りください';
+  },500);
 }
 show(0)
 </script></html>
