@@ -158,7 +158,7 @@ function createPuzzleRow(puzzle, index) {
 
       if (solvedIds.size === PUZZLES.length && PUZZLES.length > 0) {
         formStatus.textContent = "すべての確認が完了しました。";
-        window.setTimeout(showLiberationSite, 900);
+        pendingFinal = window.setTimeout(showLiberationSite, 900);
       }
     } else {
       feedback.textContent = "入力内容をご確認ください。";
@@ -198,6 +198,7 @@ function showLiberationSite(withTransition = true) {
   const reveal = () => {
     innSite.hidden = true;
     liberationSite.hidden = false;
+    rememberArrival();
     gungaEvent("final_open");
     document.body.classList.add("is-liberation");
     document.title = "異能解放軍 | INTERNAL NETWORK";
@@ -279,16 +280,35 @@ function initialize() {
     }
   } catch (error) { console.warn(error); }
   readProgress();
+  try {
+    reachedFinal = localStorage.getItem(PLF_VISITED) === "1";
+    visitComplete = localStorage.getItem(FINAL_STORAGE_KEY) === "cleared";
+    endingAvailable = visitComplete || localStorage.getItem(GUNGA_ARCHIVE) === "1";
+  } catch {}
+  // 旧版では全問正解後に自動転送されていたため正解記録を引き継ぐ。
+  if (endingAvailable || (PUZZLES.length && solvedIds.size === PUZZLES.length)) rememberArrival();
+  if (visitComplete) rememberEnding();
+  else installGuestMenu();
   renderPuzzleFields();
   setupMobileMenu();
   setupClockPuzzle();
   setupInnGames();
   document.getElementById("final-ending").addEventListener("cancel", (event) => event.preventDefault());
 
-  if (PUZZLES.length > 0 && solvedIds.size === PUZZLES.length) {
-    showLiberationSite(false);
+  for (const id of ["liberation-top", "final-feedback"]) {
+    const anchor = document.getElementById(id);
+    if (!anchor) continue;
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:center;padding:12px;background:#101314;color:#eee7da";
+    row.append(guestButton("群訝山荘に戻る", backToInn));
+    if (id === "liberation-top") anchor.prepend(row);
+    else anchor.after(row);
   }
   setupFinalPuzzle();
+  const ending = document.getElementById("final-ending");
+  ending.addEventListener("cancel", () => {
+    if (!document.getElementById("final-film").hidden) backToInn();
+  });
 }
 
 
@@ -516,6 +536,8 @@ function setupFinalPuzzle() {
 
       if (!finalReported) gungaEvent("final_clear");
       finalReported = true;
+      visitComplete = true;
+      rememberEnding();
       feedback.textContent = "";
       showFinalSequence();
     } else {
@@ -523,19 +545,7 @@ function setupFinalPuzzle() {
     }
   });
 
-  // クリア済みなら、再訪時はエンディング動画を表示
-  let alreadyCleared = false;
-
-  try {
-    alreadyCleared = localStorage.getItem(FINAL_STORAGE_KEY) === "cleared";
-  } catch (error) {
-    console.warn("FINALのクリア状態を読み込めませんでした。", error);
-  }
-
-  finalReported = alreadyCleared;
-  if (alreadyCleared) {
-    showFinalFilm();
-  }
+  finalReported = visitComplete;
 }
 
 function showFinalSequence() {
@@ -589,7 +599,8 @@ function openFinalEnding(screen) {
 }
 
 function startFinalFilm(scene) {
-  if (scene.dataset.started) return;
+  if (scene.dataset.started) { scene.restartFilm(); return; }
+  scene.restartFilm = installFilmMenu(scene);
   scene.dataset.started = "true";
 
   const share = scene.querySelector(".final-share");
@@ -1275,4 +1286,153 @@ function setupCardGame(dialog) {
   };
 }
 
+// 常設版：周回の進み具合とは独立して、鑑賞権を保存する。
+const PLF_VISITED = "gungaSansoReachedFinal_v1";
+let reachedFinal = false;
+function rememberArrival() {
+  reachedFinal = true;
+  try { localStorage.setItem(PLF_VISITED, "1"); } catch {}
+}
+const GUNGA_ARCHIVE = "gungaSansoEndingUnlocked_v1";
+const innTitle = document.title;
+const innTheme = document.querySelector('meta[name="theme-color"]')?.content;
+let endingAvailable = false;
+let pendingFinal;
+
+function rememberEnding() {
+  endingAvailable = true;
+  try { localStorage.setItem(GUNGA_ARCHIVE, "1"); } catch {}
+  installGuestMenu();
+}
+
+function guestButton(label, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.style.cssText = "font:inherit;font-size:14px;letter-spacing:.04em;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;padding:9px 13px;cursor:pointer;min-height:44px";
+  b.addEventListener("click", action);
+  return b;
+}
+
+function restartVisit() {
+  if (!confirm("完全に初めからプレイしますか？\n４問の正解、異能解放軍への到達、クリア記録、EDの再生権、シーツ交換屋さんの解放をすべてリセットします。元には戻せません。")) return;
+  try {
+    for (const key of [STORAGE_KEY, FINAL_STORAGE_KEY, GUNGA_ARCHIVE, PLF_VISITED, SHEET_CLEAR_KEY]) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    alert("保存データを更新できませんでした。ブラウザの保存設定をご確認ください。");
+    return;
+  }
+  window.clearTimeout(pendingFinal);
+  window.clearTimeout(transitionTimer);
+  history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+  window.location.reload();
+}
+
+function backToInn() {
+  const film = document.getElementById("final-film");
+  film.querySelectorAll("video").forEach(v => v.pause());
+  film.hidden = true;
+  const dialog = document.getElementById("final-ending");
+  if (dialog.open) dialog.close();
+  liberationSite.hidden = true;
+  innSite.hidden = false;
+  document.body.classList.remove("is-liberation");
+  document.title = innTitle;
+  if (innTheme != null) document.querySelector('meta[name="theme-color"]').content = innTheme;
+  document.getElementById("final-puzzle").hidden = false;
+  installGuestMenu();
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+  document.querySelector("#gunga-guest-menu button")?.focus({preventScroll:true});
+}
+
+function installGuestMenu() {
+  if (!reachedFinal) return;
+  let menu = document.getElementById("gunga-guest-menu");
+  if (!menu) {
+    menu = document.createElement("nav");
+    menu.id = "gunga-guest-menu";
+    menu.setAttribute("aria-label", "謎解きメニュー");
+    menu.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:18px 10px;color:#f9f5e6;background:#193f36";
+    document.getElementById("top").after(menu);
+  }
+  menu.replaceChildren();
+  if (endingAvailable) {
+    menu.append(guestButton("初めからプレイ", restartVisit),
+      guestButton("エンディングを見る", () => {
+        window.clearTimeout(pendingFinal);
+        window.clearTimeout(transitionTimer);
+        transitionScreen.classList.remove("is-active");
+        innSite.hidden = true;
+        liberationSite.hidden = false;
+        document.body.classList.add("is-liberation");
+        showFinalFilm();
+      }));
+  }
+  if (reachedFinal) {
+    const resume = guestButton(endingAvailable ? "異能解放軍サイトへ" : "最終問題へ進む", () => showLiberationSite(false));
+    resume.dataset.resume = "1";
+    menu.prepend(resume);
+  }
+}
+
+function installFilmMenu(scene) {
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed;z-index:2147483646;top:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:rgba(8,14,16,.88);color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 4px 6px";
+  const replay = () => {
+    scene.querySelectorAll("video").forEach(v => {
+      v.currentTime = 0;
+      v.play().catch(() => {scene.querySelector(".final-film-play").hidden = false;});
+    });
+  };
+  bar.append(guestButton("初めからプレイ", restartVisit), guestButton("群訝山荘に戻る", backToInn), guestButton("EDをもう一度見る", replay));
+  for (const b of bar.children) b.style.cssText += ";font-size:13px;padding:6px 8px;letter-spacing:0";
+  scene.append(bar);
+  return replay;
+}
+let visitComplete = false;
+
 initialize();
+// 客室案内から校正ゲームへ
+;(() => {
+  function installNotice() {
+    const rule = Array.from(document.querySelectorAll('li')).find(li =>
+      /[8８]階.*スタッフ専用/.test(li.textContent.replace(/\s/g,'')));
+    if (!rule || document.getElementById('guest-alert')) return;
+    const row = document.createElement('li');
+    row.innerHTML = '館内で<button type="button" id="guest-alert-open" aria-haspopup="dialog" aria-controls="guest-alert">不審人物</button>を見かけた際は、速やかにフロントまでお知らせください。';
+    const dialog = document.createElement('dialog');
+    dialog.id = 'guest-alert';
+    dialog.setAttribute('aria-labelledby','guest-alert-title');
+    dialog.innerHTML = `<div>
+      <h2 id="guest-alert-title">不審人物に関するお知らせ</h2>
+      <p>現在、館内にて不審人物の目撃情報が相次いでおります。<br>お客様と大変よく似た姿をしているため、間違えて部屋に招き入れないようご注意ください。</p>
+      <a href="./chabi-game.html" target="_blank" rel="noopener">茶毘を捕まえろ</a>
+      <button type="button" autofocus>閉じる</button>
+    </div>`;
+    const style = document.createElement('style');
+    style.textContent = `
+      #guest-alert-open,#guest-alert button{display:inline;appearance:none;background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;font:inherit;letter-spacing:inherit;width:auto;min-height:0;cursor:pointer;text-decoration:underline;text-underline-offset:.23em}
+      #guest-alert{position:fixed;inset:0;margin:auto;padding:0;border:0;background:#fffaf0;color:#29382f;width:min(90vw,440px);max-height:88vh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 54px #0004;text-align:center}
+      #guest-alert:not([open]){display:none}
+      #guest-alert::backdrop{background:rgba(12,22,22,.68)}
+      #guest-alert>div{padding:clamp(20px,6vw,36px);border-top:4px solid #374f47}
+      #guest-alert h2{font:600 clamp(17px,4.7vw,21px)/1.6 "Yu Mincho",serif;letter-spacing:.03em;margin:0;color:inherit}
+      #guest-alert p{font:16px/1.95 serif;text-align:left;margin:20px 0;color:inherit}
+      #guest-alert a{display:block;background:#314f43;color:#fff;padding:14px;text-decoration:none;font:600 17px/1.5 serif;letter-spacing:.08em}
+      #guest-alert button{margin-top:12px;font-size:14px;padding:8px}
+    `;
+    document.head.append(style);
+    document.body.append(dialog);
+    rule.after(row);
+    row.querySelector('button').onclick = () => dialog.showModal();
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.querySelector('a').onclick = () => dialog.close();
+    dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',installNotice,{once:true});
+  else installNotice();
+})();

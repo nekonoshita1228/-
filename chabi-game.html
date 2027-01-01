@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>茶毘を許すな｜群訝山荘</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#29392f;background:#eae7da;font:15px system-ui,sans-serif;--red:#b73727}
+main{width:min(94%,680px);margin:4vh auto;background:#fffcf1;padding:clamp(16px,5vw,48px);border-top:6px solid #314f43;box-shadow:0 7px 26px #312b1615}
+header,footer,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{font-size:12px;letter-spacing:.12em}
+small{border:1px solid;padding:4px 7px;color:var(--red);transform:rotate(4deg)}
+h1,article{font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+h1{text-align:center;font-size:clamp(27px,7vw,43px);letter-spacing:.08em;margin:25px 0}
+em{font-style:normal;color:var(--red);border:2px solid;border-radius:48% 52% 46% 55%}
+section{position:sticky;top:0;z-index:3;background:#fffcf1;border-block:1px solid #aaa992;padding:12px 0;font-size:14px}
+strong,#msg{color:var(--red)}
+article{font-size:clamp(19px,4.6vw,22px);line-height:2.15;white-space:pre-wrap;overflow-wrap:anywhere;margin:24px 0;letter-spacing:.04em}
+button{touch-action:manipulation;cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0}
+article button{letter-spacing:inherit;line-height:1.7;vertical-align:baseline}
+article button:enabled:hover{background:#ede8d4}
+button:focus-visible{outline:2px solid #658570}
+.fixed{color:var(--red);text-decoration:underline wavy 1.5px;text-underline-offset:5px}
+footer{border-top:1px dashed #bbb8a6;padding-top:16px;font-size:14px}
+#next{background:#314f43;color:white;border-radius:4px;padding:12px 20px}
+#size{padding:6px;text-decoration:underline}
+p{font-size:14px;line-height:1.8}
+</style>
+<main>
+<header>群訝山荘　／　校正室 <small id="label"></small></header>
+<h1><em>茶</em>毘を許すな</h1>
+<section><b id="stage"></b><strong id="left" aria-live="polite"></strong><button id="size">文字を大きく</button></section>
+<p id="guide"></p>
+<article id="paper"></article>
+<footer><span role="status" id="msg"></span><button id="next" hidden></button></footer>
+</main>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z0H5621HD4"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments)}
+gtag('js', new Date());
+gtag('config','G-Z0H5621HD4');
+function trackChabi(eventName){
+  try { gtag('event',eventName,{send_to:'G-Z0H5621HD4'}); } catch (_) {}
+}
+// 編集箇所。正しい本文と「正、誤」の組を指定。各問の pairs で個別指定も可能。
+const pairs=[['荼毘','茶毘'],['警官','警宮'],['ヴィラン','ヴィヨン'],['剛翼','強欲'],['ゴーグル','ゴーフル'],['ナンバーツー','ナンバーシー'],['ヒーロー','匕ーロー'],['熱い','熊い']]
+const pages=[
+  {
+    "count": 2,
+    "text": "「止まれ、荼毘！」\n\n地上から警官の声が響く。ビルの屋上、軽々とフェンスを乗り越えた男は素直にその場へ踏みとどまった。かろうじて革靴がおさまるほどの狭い足場に立っているというのに、命綱はフェンスにかけた左手のみ、前のめりになって下を覗き込んでいる。上空の風が黒衣の長い裾をばさりと翻らせた。\n\n「そのまま、そこにいろ……少しでも動いたら撃つ」\n\n「撃てよ。こんなナリだが死体が動いてるわけじゃねえんだ……弾丸をぶち込まれりゃ死ぬ。それとも撃てねえのか、臆病者」\n\n銃口を向けたまま震える警官に、荼毘はひらひらと手を振った。\n\n「攻撃は最大の防御だって言うだろ。正当防衛でヴィランを殺して一躍ヒーローになりゃよかった――こうやって俺が動く前にな！」"
+  },
+  {
+    "count": 3,
+    "text": "荼毘が吠えた途端、ツギハギだらけの手から蒼い炎が竜巻のように渦を巻いて警官に襲い掛かった。一瞬、地上が真っ青に染まり上空からは何も見えなくなる。\n\n「また救えなかったな……」\n\n耳にかけたまま額に上げていたゴーグルを元に戻し、外れないよう留めてから、剛翼を伸ばして一気に下降する。\n\nそれでもまだ想定内だ。別の警官数人と野次馬たちに向け、蒼炎を迂回して羽根を飛ばす。すべての羽根に手応えを感じた頃、紅い羽を大きく広げていた。\n\nあとはアイツだけだ。高層ビルの周囲は風が集まっている。最も速い下降気流に乗れば、あっという間に黒い立て襟を掴んだ。\n\n「わかってきたな、ナンバーツー」\n\n「お気に召したかな？」\n\n「ああ」"
+  },
+  {
+    "count": 5,
+    "text": "　荼毘はにいと笑い、すんなりと俺の腕におさまった。涼しい顔をしたまま、首元に顔を埋めた。隠しているつもりなんだろうけど、ハッ、ハッと熱い息を吐いているのが気にかかる。ヒーローとしてはこのまま救護したってかまわない異常な体温だ。\n\n「荼毘、どこかで休憩しようか？」\n\n「へえ、楽しいお誘いかァ」\n\n違うよ、お前のためだ。そう言いかけて、俺は頷いた。\n\n「そうだよ、荼毘。俺と楽しいことしようよ」\n\n荼毘が勢いよく顔を上げた。蒼い眼がめいっぱいに見開かれている。\n\n「嘘をつくなよ、ヒーロー」\n\n言い返す代わりに熱い唇が首元から頬にかけて何度も押し当てられ、くすぐったくて笑えば、そのうち黒い頭も震えてけらけらと楽しそうに笑った。"
+  }
+]
+// ここからゲーム本体
+const $=id=>document.getElementById(id)
+const paper=$('paper'),next=$('next')
+$('label').textContent='校正用'
+let big=false
+$('size').onclick=()=>{
+ big=!big
+ paper.style.fontSize=big?'26px':''
+ $('size').textContent=big?'文字を戻す':'文字を大きく'
+}
+function draw(page){
+ const candidates=[]
+ for(const [good,bad] of page.pairs??pairs){
+  if(!good||!bad||good===bad)continue
+  for(let i=page.text.indexOf(good);i>=0;i=page.text.indexOf(good,i+1))
+    candidates.push({i,end:i+good.length,good,bad})
+ }
+ for(let k=candidates.length-1;k>0;k--){
+  const j=Math.floor(Math.random()*(k+1))
+  ;[candidates[k],candidates[j]]=[candidates[j],candidates[k]]
+ }
+ const chosen=[]
+ for(const c of candidates){
+  if(chosen.length>=page.count)break
+  if(!chosen.some(x=>c.i<x.end&&c.end>x.i))chosen.push(c)
+ }
+ return chosen.sort((a,b)=>a.i-b.i)
+}
+function show(n){
+ window.scrollTo(0,0)
+ paper.replaceChildren()
+ next.hidden=true
+ $('msg').textContent=''
+ if(n===pages.length){
+  $('stage').textContent='全問クリア　／　校了'
+  $('left').textContent=''
+  $('guide').textContent='全文をゆっくりお楽しみください。'
+  paper.textContent=pages.map(p=>p.text).join('\n\n')
+  next.hidden=false
+  next.textContent='もう一度遊ぶ'
+  next.onclick=()=>show(0)
+  return
+ }
+ if(n===0)trackChabi('gunga_chabi_start')
+ const page=pages[n],errors=draw(page)
+ let remaining=errors.length
+ $('stage').textContent='第 '+(n+1)+' 問 ／ 全 '+pages.length+' 問'
+ $('guide').textContent='誤字をタップして直そう。時間制限はありません。'
+ function update(){
+  $('left').textContent='残り '+remaining+' か所'
+  if(remaining)return
+  if(n===pages.length-1 && errors.length)trackChabi("gunga_chabi_clear")
+  $('msg').textContent=errors.length?'校正完了！':'このページに出題候補はありません。'
+  next.hidden=false
+  next.textContent=n===pages.length-1?'全文を読む →':'続きを読む →'
+  next.onclick=()=>show(n+1)
+ }
+ function add(str,error){
+  if(/^\s+$/u.test(str)){paper.append(str);return}
+  const b=document.createElement('button')
+  b.textContent=str
+  b.onclick=()=>{
+   if(!remaining)return
+   if(!error){$('msg').textContent='そこは合っています。';return}
+   if(error.done)return
+   error.done=true
+   error.buttons.forEach((el,i)=>{
+    el.textContent=error.good[i]
+    el.className='fixed'
+    el.disabled=true
+   })
+   $('msg').textContent=error.bad+' → '+error.good+'　訂正！'
+   remaining--
+   update()
+  }
+  if(error)error.buttons.push(b)
+  paper.append(b)
+ }
+ let pos=0
+ for(const e of errors){
+  for(const ch of page.text.slice(pos,e.i))add(ch)
+  e.buttons=[]
+  for(const ch of e.bad)add(ch,e)
+  pos=e.end
+ }
+ for(const ch of page.text.slice(pos))add(ch)
+ update()
+}
+show(0)
+</script></html>
