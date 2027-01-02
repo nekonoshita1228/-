@@ -24,7 +24,7 @@ footer{border-top:1px dashed #bbb8a6;padding-top:16px;font-size:14px}
 #finish{text-align:center;padding:20px 0 26px;border-bottom:1px dashed #bbb8a6}
 #finish h2{font:600 clamp(19px,5vw,29px)/1.6 "Yu Mincho",serif;margin:0 0 22px}
 #home{background:#314f43;color:white;font:bold clamp(18px,5vw,23px) serif;width:min(100%,400px);padding:20px 4px;border-radius:5px}
-#finish p{font-size:12px;color:#686961}
+#bottom p{font-size:12px;color:#686961}
 #replay{background:#314f43;color:white;border-radius:4px;padding:12px 20px}
 #size{padding:6px;text-decoration:underline}
 p{font-size:14px;line-height:1.8}
@@ -46,11 +46,13 @@ p{font-size:14px;line-height:1.8}
 <section><b id="stage"></b><strong id="left" aria-live="polite"></strong><button id="size">文字を大きくする</button></section>
 <div id="finish" hidden>
 <h2 tabindex="-1" id="quote">茶毘「よええな、おれ」</h2>
-<button id="home" type="button" onclick="returnToGunga()">群訝山荘に戻る</button>
-<p id="end-note" role="status">（このタブを閉じて、群訝山荘公式サイトへ戻ります）</p>
 </div>
 <p id="guide"></p>
 <article id="paper"></article>
+<div id="bottom" hidden style="text-align:center;margin-bottom:24px">
+<button id="home" type="button" onclick="returnToGunga()">群訝山荘に戻る</button>
+<p id="end-note" role="status">（このタブを閉じて、群訝山荘公式サイトへ戻ります）</p>
+</div>
 <footer><span role="status" id="msg"></span><button id="replay" hidden></button></footer>
 <div id="early" style="text-align:center;margin-top:32px;">
   <button type="button" onclick="returnToGunga()"
@@ -149,7 +151,7 @@ function show(n){
  window.scrollTo(0,0)
  paper.replaceChildren()
  replay.hidden=true
- $('finish').hidden=n!==pages.length
+ $('bottom').hidden=$('finish').hidden=n!==pages.length
  $('early').hidden=n===pages.length
  $('msg').textContent=''
  if(n===pages.length){
