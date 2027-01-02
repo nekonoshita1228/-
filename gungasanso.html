@@ -260,7 +260,7 @@
 <li>
   <span class="concept-number">02-1</span>
   <strong class="concept-author">1801さん</strong>
-  小説<a>『ブリード・イントゥー・ザ・ブルー』</a>level★★
+  小説<a href="#blue1801" id="open1801" aria-haspopup="dialog">『ブリード・イントゥー・ザ・ブルー』</a>level★★
   <div style="margin-top:6px; font-size:0.9em;">
     └ <a href="https://nekonoshita1228.github.io/-/hawks-chat_2-1.html" target="_blank" rel="noopener noreferrer">啓悟と話す</a>
   </div>
@@ -286,7 +286,7 @@
   <li>
     <span class="concept-number">04</span>
     <strong class="concept-author">まつり花さん</strong>
-    小説<a>『都合のいい夢』</a>level★★★★
+    小説<a href="dream.html" target="_blank" rel="noopener noreferrer">『都合のいい夢』</a>level★★★★
   </li>
 
   <li>
@@ -801,6 +801,32 @@
     }
     render();
   };
+})();
+</script>
+<style>
+#blue1801{padding:0;border:0;background:transparent;color:white;width:min(94vw,110vh,1200px);max-width:94vw;max-height:96vh;overflow:hidden}
+#blue1801::backdrop{background:rgba(7,9,16,.82)}
+html:has(#blue1801[open]){overflow:hidden}
+#blue1801 button{display:block;margin-left:auto;background:#21232b;color:white;font:28px/44px sans-serif;border:none;border-radius:50%;width:44px;padding:0;cursor:pointer}
+#blue1801 div{overflow:auto;max-height:calc(94dvh - 48px);overscroll-behavior:contain}
+#blue1801 img{display:block;width:100%;max-width:none;height:auto;cursor:zoom-in}
+#blue1801 img.large{width:200%;cursor:zoom-out}
+</style>
+<dialog id="blue1801" aria-label="第2問 02-1">
+<button type="button" aria-label="閉じる" autofocus>×</button>
+<div><img alt="『ブリード・イントゥー・ザ・ブルー』の謎解き画像。タップで拡大・縮小" data-src="1801.png"></div>
+</dialog>
+<script>
+(()=>{
+ const d=document.getElementById('blue1801'), img=d.querySelector('img');
+ document.getElementById('open1801').onclick=e=>{e.preventDefault();if(!img.hasAttribute("src")) img.src=img.dataset.src;d.showModal()};
+ d.querySelector('button').onclick=()=>d.close();
+ d.onclick=e=>{if(e.target===d)d.close()};
+ img.onclick=e=>{
+   const box=img.parentElement, x=e.offsetX,y=e.offsetY;
+   if(img.classList.toggle('large'))box.scrollTo(2*x-box.clientWidth/2,2*y-box.clientHeight/2);
+ };
+ d.onclose=()=>img.classList.remove('large');
 })();
 </script>
 </body>
