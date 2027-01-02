@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>都合のいい夢</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030303;color:white;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP",serif}
+main{position:relative;isolation:isolate;overflow:hidden;container-type:size;background:radial-gradient(ellipse at 40% 52%,#141414,transparent 66%)}
+button{border:none;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline-offset:2px}
+button:focus-visible{outline:1px solid #aaa}
+#back{justify-self:center;padding:15px 20px;font-size:12px;letter-spacing:.22em;color:#aaa}
+.w{position:absolute;display:grid;place-items:center;min-height:44px;min-width:44px;white-space:nowrap;padding:0;font-size:calc(var(--s)*1vmin);font-size:calc(var(--s)*min(1cqw, .62cqh));transform:translate(-50%,-50%);animation:drift var(--period) linear var(--delay) infinite var(--dir)}
+span{display:block;line-height:1.12;letter-spacing:.06em;opacity:var(--a);transition:opacity 1s,text-shadow 1.3s,color 1s}
+.vertical span{writing-mode:vertical-rl}
+@keyframes drift{
+ from{transform:translate(-50%,-50%) rotate(0deg) translateX(var(--radius)) rotate(0deg)}
+ to{transform:translate(-50%,-50%) rotate(360deg) translateX(var(--radius)) rotate(-360deg)}
+}
+@media(min-aspect-ratio:1/1){.w{font-size:calc(var(--s)*min(.60cqw,1cqh))}}
+.lit span{opacity:1;color:var(--ink);text-shadow:0 0 .13em var(--light),0 0 .5em var(--light),0 0 1.2em var(--light)}
+.lit:before{content:"";position:absolute;pointer-events:none;width:5em;height:5em;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,var(--light),transparent);opacity:.14;animation:bloom 1.9s ease-out}
+@keyframes bloom{from{scale:.3;opacity:.65}to{scale:1;opacity:.14}}
+i{position:absolute;width:var(--r);height:var(--r);background:white;border-radius:50%;box-shadow:0 0 5px #ffffff80;pointer-events:none;animation:dust var(--t) linear var(--delay) infinite}
+@keyframes dust{0%,100%{opacity:0}50%{opacity:.45}to{transform:translate(4vw,-20vh)}}
+
+</style>
+<main aria-label="都合のいい夢"></main>
+<button id="back">群訝山荘に戻る</button>
+<script>
+const sky=document.querySelector('main');
+const blue=['#e0f6ff','#489eff'], gold=['#fff9da','#ffda64'];
+const lights={'ピアノ':blue,'蛇':gold,'雪':blue,'彼岸花':gold};
+// 言葉、縦画面での位置、文字サイズ、濃さ、縦書き
+const words=[
+ ['家族',17,10,7,.84,1],['昼',51,7,4,.42],['拳',83,11,9,.69],
+ ['孤独',14,27,4,.39],['ピアノ',48,23,6.3,.86],['温度',79,28,5,.54,1],
+ ['雪',22,42,9,.76],['愛',56,40,5,.42],['明かり',86,45,5.7,.85,1],
+ ['温度',13,58,5,.59,1],['孤独',46,56,8,.91],['家族',79,60,4,.34],
+ ['昼',20,75,6,.63],['拳',49,72,4,.42],['蛇',75,75,8,.82],
+ ['明かり',14,90,4,.42],['彼岸花',48,89,6.1,.81],['愛',85,91,7,.6]
+];
+function place(el,x,y){
+ el.style.left=x+'%';el.style.top=y+'%';
+ el.style.setProperty('--t',8+Math.random()*12+'s');
+ el.style.setProperty('--delay',-Math.random()*20+'s');
+ sky.append(el);
+}
+for(let n=0;n<110;n++){
+ const dot=document.createElement('i');
+ dot.style.setProperty('--r',.55+Math.random()*1.6+'px');
+ place(dot,Math.random()*100,Math.random()*120);
+}
+const buttons=words.map(([word,x,y,size,alpha,v])=>{
+ const el=document.createElement('button'),label=document.createElement('span');
+ label.textContent=word;el.append(label);el.className=v?'w vertical':'w';
+ el.style.setProperty('--s',size);el.style.setProperty('--a',alpha);
+ el.style.setProperty('--period',(10+Math.random()*5)+'s');
+ el.style.setProperty('--radius',(2.6+Math.random()*.8)+'vmin');
+ el.style.setProperty('--dir',Math.random()<.5?'normal':'reverse');
+ place(el,x,y);
+ el.onclick=()=>{
+  if(!lights[word])return;
+  const [ink,light]=lights[word];
+  el.style.setProperty('--ink',ink);el.style.setProperty('--light',light);
+  el.classList.add('lit');
+ };
+ return el;
+});
+function layout(){
+ const wide=innerWidth>=innerHeight;
+ words.forEach(([,x,y],i)=>{
+  buttons[i].style.left=(wide?y:x)+'%';
+  buttons[i].style.top=(wide?x:y)+'%';
+ });
+}
+layout();addEventListener('resize',layout);
+document.querySelector('#back').onclick=()=>{
+ window.close();
+ setTimeout(()=>location.replace('index.html'),250);
+};
+</script>
+</html>
