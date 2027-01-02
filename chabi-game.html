@@ -20,7 +20,12 @@ article button:enabled:hover{background:#ede8d4}
 button:focus-visible{outline:2px solid #658570}
 .fixed{color:var(--red);text-decoration:underline wavy 1.5px;text-underline-offset:5px}
 footer{border-top:1px dashed #bbb8a6;padding-top:16px;font-size:14px}
-#next{background:#314f43;color:white;border-radius:4px;padding:12px 20px}
+[hidden]{display:none!important}
+#finish{text-align:center;padding:20px 0 26px;border-bottom:1px dashed #bbb8a6}
+#finish h2{font:600 clamp(19px,5vw,29px)/1.6 "Yu Mincho",serif;margin:0 0 22px}
+#home{background:#314f43;color:white;font:bold clamp(18px,5vw,23px) serif;width:min(100%,400px);padding:20px 4px;border-radius:5px}
+#finish p{font-size:12px;color:#686961}
+#replay{background:#314f43;color:white;border-radius:4px;padding:12px 20px}
 #size{padding:6px;text-decoration:underline}
 p{font-size:14px;line-height:1.8}
 #label{border:2px solid;border-radius:3px;padding:4px 9px;transform:rotate(-7deg);font:bold 14px serif;letter-spacing:.18em}
@@ -39,10 +44,15 @@ p{font-size:14px;line-height:1.8}
 <header>群訝山荘　／　警備室 <small id="label"></small></header>
 <h1><em>茶</em>毘を捕まえろ</h1>
 <section><b id="stage"></b><strong id="left" aria-live="polite"></strong><button id="size">文字を大きくする</button></section>
+<div id="finish" hidden>
+<h2 tabindex="-1" id="quote">茶毘「よええな、おれ」</h2>
+<button id="home" type="button" onclick="returnToGunga()">群訝山荘に戻る</button>
+<p id="end-note" role="status">（このタブを閉じて、群訝山荘公式サイトへ戻ります）</p>
+</div>
 <p id="guide"></p>
 <article id="paper"></article>
-<footer><span role="status" id="msg"></span><button id="next" hidden></button></footer>
-<div style="text-align:center;margin-top:32px;">
+<footer><span role="status" id="msg"></span><button id="replay" hidden></button></footer>
+<div id="early" style="text-align:center;margin-top:32px;">
   <button type="button" onclick="returnToGunga()"
     style="border:1px solid #314f43;padding:12px 24px;
     border-radius:4px;color:#314f43;font-size:15px;">
@@ -53,7 +63,7 @@ p{font-size:14px;line-height:1.8}
   </p>
 </div>
 </main>
-<button type="button" id="flower" hidden aria-label="任務完了の花丸を閉じる" onclick="hideFlower()">
+<button type="button" id="flower" hidden aria-label="任務完了の花丸を閉じる" onclick="advance()">
 <svg viewBox="0 0 300 300" aria-hidden="true">
 <path pathLength="1" d="M150 33 C165 3 195 10 198 43 C224 20 250 42 239 70 C272 57 292 92 267 113 C303 111 309 149 277 160 C308 176 292 210 260 204 C279 234 246 259 221 238 C224 273 188 288 171 257 C158 292 121 289 115 255 C91 282 61 261 71 231 C37 249 15 217 39 193 C5 198 -4 159 27 148 C-2 128 13 96 46 104 C24 77 54 49 79 69 C70 34 103 17 124 44 C125 21 143 17 155 36"/>
 <path pathLength="1" d="M147 55 C203 46 252 93 248 151 C250 205 203 247 146 243 C89 247 46 201 51 145 C49 93 94 50 157 56"/>
@@ -68,7 +78,7 @@ function trackChabi(eventName){
   try { gtag('event',eventName,{send_to:'G-Z0H5621HD4'}); } catch (_) {}
 }
 // 編集箇所。正しい本文と「正、誤」の組を指定。各問の pairs で個別指定も可能。
-const pairs=[['荼毘','茶毘'],['警官','警宮'],['ヴィラン','ヴィヨン'],['剛翼','強欲'],['ゴーグル','ゴーフル'],['ナンバーツー','ナンバーシー'],['ヒーロー','匕ーロー'],['熱い','熊い'],['楽しい','薬しい'],['けらけら','けせらせら'],['野次馬','野次羊'],['臆病者','億病者'],['ビル','ヒル'],['フェンス','フランス'],['俺','庵'],['ツギハギ','ツギハ半'],['荼毘','荼昆'],['風','虱'],['下降気流','ｲﾝｹﾞﾆｳﾑ'],['襟','エリちゃん'],['ハッ、ハッ','はっ、はっ、はま寿司'],['召した','招した'],['救護','啓悟'],['黒い','里い'],['紅い','赤井'],['埋めた','理めた'],['救護','キス'],['休憩','休想']]
+const pairs=[['荼毘','茶毘'],['警官','警宮'],['ヴィラン','ヴィヨン'],['剛翼','強欲'],['ゴーグル','ゴーフル'],['ナンバーツー','ナンバーシー'],['ヒーロー','匕ーロー'],['熱い','熊い'],['荼毘','荼昆'],['けらけら','けせらせら'],['野次馬','野次羊'],['臆病者','億病者'],['ビル','ヒル'],['フェンス','フランス'],['俺','庵'],['ツギハギ','ツギハ半'],['アイツ','マイツ'],['風','虱'],['下降気流','ｲﾝｹﾞﾆｳﾑ'],['襟','エリちゃん'],['ハッ、ハッ','はっ、はっ、はま寿司'],['召した','招した'],['救護','啓悟'],['黒い','里い'],['紅い','赤井'],['埋めた','理めた'],['救護','キス'],['休憩','休想']]
 const pages=[
   {
     "count": 2,
@@ -85,7 +95,7 @@ const pages=[
 ]
 // ここからゲーム本体
 const $=id=>document.getElementById(id)
-const paper=$('paper'),next=$('next')
+const paper=$('paper'),replay=$('replay')
 $('label').textContent='捜索中'
 let big=false
 $('size').onclick=()=>{
@@ -93,12 +103,19 @@ $('size').onclick=()=>{
  paper.style.fontSize=big?'26px':''
  $('size').textContent=big?'文字を戻す':'文字を大きくする'
 }
-let timer, guaranteed
+let timer, guaranteed, pending=null
+function advance(){
+ if(pending===null)return
+ const target=pending
+ pending=null
+ show(target)
+}
 function hideFlower(){ clearTimeout(timer); $('flower').hidden=true }
-function showFlower(){
+function showFlower(target){
+ pending=target
  hideFlower()
  $('flower').hidden=false
- timer=setTimeout(hideFlower,2450)
+ timer=setTimeout(advance,2450)
 }
 function draw(page){
  const candidates=[]
@@ -131,16 +148,19 @@ function show(n){
  $('label').textContent=n===pages.length?'任務完了':'捜索中'
  window.scrollTo(0,0)
  paper.replaceChildren()
- next.hidden=true
+ replay.hidden=true
+ $('finish').hidden=n!==pages.length
+ $('early').hidden=n===pages.length
  $('msg').textContent=''
  if(n===pages.length){
   $('stage').textContent='「偽者」を全員捕まえた！　／　任務完了'
   $('left').textContent=''
+  $('quote').focus({preventScroll:true})
   $('guide').textContent='全文'
   paper.textContent=pages.map(p=>p.text).join('\n\n')
-  next.hidden=false
-  next.textContent='もう一度捕まえる'
-  next.onclick=()=>show(0)
+  replay.hidden=false
+  replay.textContent='もう一度捕まえる'
+  replay.onclick=()=>show(0)
   return
  }
  if(n===0)trackChabi('gunga_chabi_start')
@@ -151,12 +171,10 @@ function show(n){
  function update(){
   $('left').textContent='残り '+remaining+' か所'
   if(remaining)return
-  if(errors.length)showFlower()
+  showFlower(n+1)
   if(n===pages.length-1 && errors.length)trackChabi("gunga_chabi_clear")
   $('msg').textContent=errors.length?'任務完了！':'このページに「偽者」はいなくなりました。'
-  next.hidden=false
-  next.textContent=n===pages.length-1?'全文を読む →':'続きを読む →'
-  next.onclick=()=>show(n+1)
+
  }
  function add(str,error){
   if(/^\s+$/u.test(str)){paper.append(str);return}
@@ -193,7 +211,7 @@ function show(n){
 function returnToGunga(){
   window.close();
   setTimeout(()=>{
-    document.getElementById('return-note').textContent =
+    document.getElementById($('finish').hidden?'return-note':'end-note').textContent =
       'この警備室を出て、群訝山荘にお戻りください';
   },500);
 }
