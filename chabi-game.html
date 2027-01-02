@@ -39,6 +39,22 @@ p{font-size:14px;line-height:1.8}
 @keyframes stamp{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
 @keyframes fade{0%,85%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#flower,#flower path,#flower text{animation:none}}
+#rush{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;overflow:hidden;overscroll-behavior:none}
+#rush::backdrop{background:transparent}
+#rush button{animation:paperIn 4.7s both}
+@keyframes paperIn{from{background-color:transparent}to{background-color:#fcf5e4}}
+
+#swarm span{pointer-events:none;text-shadow:0 0 .06em #fffcf1,0 0 .15em #fffcf1}
+#rush button{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#swarm span{position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));color:var(--ink);font:900 var(--sz)/1 "Yu Mincho","Hiragino Mincho ProN",serif;white-space:nowrap;animation:surge .62s ease-out both}
+@keyframes surge{
+ from{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.2)}
+ to{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.08)}
+}
+#rush b{position:absolute;inset:0;display:grid;place-items:center;font:900 36vmin/1 "Yu Mincho",serif;color:#ad241e;text-shadow:0 0 .06em #fff8e7;-webkit-text-stroke:.015em #fff8e7;opacity:0}#rush.full b{opacity:1;animation:seal 1.15s .45s both}
+@keyframes seal{0%{opacity:0;transform:scale(.05)}45%{opacity:1;transform:rotate(-9deg) scale(1.22)}65%,100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+#rush small{position:absolute;bottom:calc(6% + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);white-space:nowrap;border:none;background:#25382f;color:white;padding:9px 18px;border-radius:30px}
+@media(prefers-reduced-motion:reduce){#rush button,#swarm span,#rush.full b{animation:none}#rush button{background-color:#fcf5e4}#rush b{opacity:0}#rush.full b{opacity:1}#swarm span{transform:translate(-50%,-50%) rotate(var(--r))}}
 </style>
 <main>
 <header>群訝山荘　／　警備室 <small id="label"></small></header>
@@ -65,6 +81,9 @@ p{font-size:14px;line-height:1.8}
   </p>
 </div>
 </main>
+<dialog id="rush" aria-label="茶毘の大群">
+<button type="button" autofocus onclick="finishRush()"><span id="swarm" aria-hidden="true"></span><b>茶毘</b><small>タップでスキップ</small></button>
+</dialog>
 <button type="button" id="flower" hidden aria-label="任務完了の花丸を閉じる" onclick="advance()">
 <svg viewBox="0 0 300 300" aria-hidden="true">
 <path pathLength="1" d="M150 33 C165 3 195 10 198 43 C224 20 250 42 239 70 C272 57 292 92 267 113 C303 111 309 149 277 160 C308 176 292 210 260 204 C279 234 246 259 221 238 C224 273 188 288 171 257 C158 292 121 289 115 255 C91 282 61 261 71 231 C37 249 15 217 39 193 C5 198 -4 159 27 148 C-2 128 13 96 46 104 C24 77 54 49 79 69 C70 34 103 17 124 44 C125 21 143 17 155 36"/>
@@ -106,10 +125,69 @@ $('size').onclick=()=>{
  $('size').textContent=big?'文字を戻す':'文字を大きくする'
 }
 let timer, guaranteed, pending=null
+const rushEvery=3
+const clearKey='gunga.chabi.completed.v1'
+let completed=0,rushTimer
+function countClear(){
+ try{completed=Number(localStorage.getItem(clearKey))||completed}catch{}
+ completed++
+ try{localStorage.setItem(clearKey,String(completed))}catch{}
+}
+let spawnTimer
+function startRush(){
+ hideFlower()
+ const swarm=$('swarm')
+ swarm.replaceChildren()
+ const cols=window.innerWidth>window.innerHeight?9:5
+ const rows=cols===9?6:11
+ const total=cols*rows
+ const cells=Array.from({length:total},(_,i)=>i)
+ const center=Math.floor(rows/2)*cols+Math.floor(cols/2)
+ cells.splice(center,1)
+ for(let k=cells.length-1;k>0;k--){
+  const j=Math.floor(Math.random()*(k+1))
+  ;[cells[k],cells[j]]=[cells[j],cells[k]]
+ }
+ cells.unshift(center)
+ const rush=$('rush')
+ rush.classList.remove('full')
+ rush.showModal()
+ let count=0
+ const start=performance.now()
+ function addWord(){
+  if(!rush.open)return
+  const i=cells[count]
+  const word=document.createElement('span')
+  word.textContent='茶毘'
+  const x=count?((i%cols+.5+Math.random()*.28-.14)/cols-.5)*100:0
+  const y=count?((Math.floor(i/cols)+.5+Math.random()*.28-.14)/rows-.5)*100:0
+  word.style.cssText='--x:'+x+'vw;--y:'+y+'vh;--sz:'+(58+Math.random()*21)/cols+'vw;--r:'+(Math.random()*54-27)+'deg;--ink:'+['#183329','#ac3928','#25231e','#4e6b52'][i%4]
+  swarm.append(word)
+  count++
+  if(count<total){
+   const due=4650*Math.sqrt(count/(total-1))
+   spawnTimer=setTimeout(addWord,Math.max(16,due-(performance.now()-start)))
+  }else{
+   rush.classList.add('full')
+   rushTimer=setTimeout(finishRush,2250)
+  }
+ }
+ addWord()
+}
+function finishRush(){
+ if(!$('rush').open)return
+ clearTimeout(spawnTimer)
+ clearTimeout(rushTimer)
+ $('rush').close()
+ $('swarm').replaceChildren()
+ show(pages.length)
+}
+$('rush').oncancel=e=>{e.preventDefault();finishRush()}
 function advance(){
  if(pending===null)return
  const target=pending
  pending=null
+ if(target===pages.length && completed>0 && completed%rushEvery===0)return startRush()
  show(target)
 }
 function hideFlower(){ clearTimeout(timer); $('flower').hidden=true }
@@ -174,7 +252,7 @@ function show(n){
   $('left').textContent='残り '+remaining+' か所'
   if(remaining)return
   showFlower(n+1)
-  if(n===pages.length-1 && errors.length)trackChabi("gunga_chabi_clear")
+  if(n===pages.length-1 && errors.length){countClear();trackChabi("gunga_chabi_clear")}
   $('msg').textContent=errors.length?'任務完了！':'このページに「偽者」はいなくなりました。'
 
  }
